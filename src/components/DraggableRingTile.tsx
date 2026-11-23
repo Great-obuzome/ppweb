@@ -93,14 +93,16 @@ export function DraggableRingTile({
           animationPlayState: isPaused ? "paused" : "running",
         }}
       >
-        {/* Entry animation: scale 0.6 -> 1, opacity 0 -> 1 */}
+        {/* Entry animation: scale 0.8 -> 1, opacity 0 -> 1, spring easing */}
         <motion.div
-          initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.6 }}
+          initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{
-            duration: shouldReduceMotion ? 0.2 : 0.45,
+            duration: shouldReduceMotion ? 0.2 : 0.5,
             delay: shouldReduceMotion ? 0 : tileDelay,
-            ease: [0.22, 1, 0.36, 1],
+            type: shouldReduceMotion ? "tween" : "spring",
+            stiffness: 140,
+            damping: 16,
           }}
           suppressHydrationWarning
         >

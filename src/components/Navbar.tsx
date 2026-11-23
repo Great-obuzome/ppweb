@@ -12,9 +12,21 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [activeLink, setActiveLink] = useState<string | null>(null);
+  const [navDelay, setNavDelay] = useState(0);
   const navPillRef = useRef<HTMLElement>(null);
   const { brand, navigation } = siteContent;
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    try {
+      const seen = sessionStorage.getItem("upbynature_intro_seen");
+      if (!seen) {
+        setNavDelay(0.5);
+      }
+    } catch {
+      // sessionStorage unavailable
+    }
+  }, []);
 
   useEffect(() => {
     let animationFrameId: number;
@@ -117,8 +129,8 @@ export function Navbar() {
             initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.5,
-              delay: 0,
+              duration: shouldReduceMotion ? 0.2 : 0.6,
+              delay: shouldReduceMotion ? 0 : navDelay,
               ease: EASE_OUT_EXPO,
             }}
             suppressHydrationWarning
@@ -161,8 +173,8 @@ export function Navbar() {
             initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.5,
-              delay: 0,
+              duration: shouldReduceMotion ? 0.2 : 0.6,
+              delay: shouldReduceMotion ? 0 : navDelay,
               ease: EASE_OUT_EXPO,
             }}
             suppressHydrationWarning
@@ -252,8 +264,8 @@ export function Navbar() {
             initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.5,
-              delay: 0,
+              duration: shouldReduceMotion ? 0.2 : 0.6,
+              delay: shouldReduceMotion ? 0 : navDelay,
               ease: EASE_OUT_EXPO,
             }}
             suppressHydrationWarning
@@ -289,8 +301,8 @@ export function Navbar() {
             initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.5,
-              delay: 0,
+              duration: shouldReduceMotion ? 0.2 : 0.6,
+              delay: shouldReduceMotion ? 0 : navDelay,
               ease: EASE_OUT_EXPO,
             }}
             suppressHydrationWarning
