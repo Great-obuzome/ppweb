@@ -110,7 +110,7 @@ export function Navbar() {
                 }}
               >
                 <span
-                  className={`font-serif-brand text-[21px] sm:text-[23px] font-semibold tracking-[0.12em] uppercase leading-none whitespace-nowrap transition-colors duration-200 ${
+                  className={`font-brand-wordmark text-[19px] sm:text-[21px] font-black tracking-[0.12em] uppercase leading-none whitespace-nowrap transition-colors duration-200 ${
                     isDark
                       ? "text-[#F7F1DB] group-hover:text-white"
                       : "text-[#050409] group-hover:text-[#1F4633]"

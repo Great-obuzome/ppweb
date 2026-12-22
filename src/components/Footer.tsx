@@ -32,7 +32,7 @@ export function Footer() {
               }}
               aria-hidden="true"
             />
-            <span className="font-serif-brand text-[22px] sm:text-[24px] font-semibold tracking-[0.12em] uppercase leading-none text-[#F7F1DB] group-hover:text-white transition-colors">
+            <span className="font-brand-wordmark text-[20px] sm:text-[22px] font-black tracking-[0.12em] uppercase leading-none text-[#F7F1DB] group-hover:text-white transition-colors">
               {brand.name}
             </span>
           </Link>

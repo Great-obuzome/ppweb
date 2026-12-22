@@ -29,28 +29,28 @@ export function HowIWork() {
 
         {/* 4-step timeline: horizontal on desktop, vertical on mobile */}
         <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
-          {/* Desktop horizontal connecting line (draws left to right over ~0.95s) */}
+          {/* Desktop horizontal connecting line (draws left to right over 2s, hitting each badge in sync) */}
           <div className="hidden md:block absolute top-7 left-7 right-12 h-[2px] bg-[#1F4633]/12 z-0 overflow-hidden" aria-hidden="true">
             <motion.div
               className="w-full h-full bg-[#1F4633]/45 origin-left"
               initial={shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
               animate={{ scaleX: revealed ? 1 : 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.95,
-                ease: EASE_OUT_EXPO,
+                duration: shouldReduceMotion ? 0 : 2.0,
+                ease: "linear",
               }}
             />
           </div>
 
-          {/* Mobile vertical connecting line (draws top to bottom over ~0.95s) */}
+          {/* Mobile vertical connecting line (draws top to bottom over 2s, hitting each badge in sync) */}
           <div className="md:hidden absolute top-10 bottom-10 left-[51px] w-[2px] bg-[#1F4633]/12 z-0 overflow-hidden" aria-hidden="true">
             <motion.div
               className="w-full h-full bg-[#1F4633]/45 origin-top"
               initial={shouldReduceMotion ? { scaleY: 1 } : { scaleY: 0 }}
               animate={{ scaleY: revealed ? 1 : 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.95,
-                ease: EASE_OUT_EXPO,
+                duration: shouldReduceMotion ? 0 : 2.0,
+                ease: "linear",
               }}
             />
           </div>
@@ -61,8 +61,8 @@ export function HowIWork() {
               initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.35,
-                delay: shouldReduceMotion ? 0 : idx * 0.2,
+                duration: shouldReduceMotion ? 0 : 0.5,
+                delay: shouldReduceMotion ? 0 : idx * 0.5,
                 ease: EASE_OUT_EXPO,
               }}
               className="relative z-10 flex flex-row md:flex-col items-start gap-5 md:gap-0 group bg-white/75 md:bg-transparent p-6 md:p-0 rounded-2xl md:rounded-none border md:border-none border-[#1F4633]/10"
