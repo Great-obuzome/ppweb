@@ -494,19 +494,18 @@ export function Hero() {
 
           {/* Centered Copy Block inside the Ellipse */}
           <div className="relative z-10 flex flex-col items-center text-center px-3">
-            {/* Role line — fades in with headline at animation start, moves with line 1 */}
+            {/* Role line — Geist Mono eyebrow for crisp technical contrast above Inter Tight headline */}
             <p
               ref={roleRef}
-              className="font-bold uppercase text-[#1F4633] tracking-[0.14em] leading-[1.2] mb-2.5 md:mb-3 text-[15px] min-[390px]:text-[16px] md:text-[20px] will-change-transform"
+              className="font-mono font-medium uppercase text-[#1F4633] tracking-[0.16em] leading-[1.35] mb-3 md:mb-3.5 text-[11.5px] min-[390px]:text-[12px] md:text-[13.5px] will-change-transform"
               style={{
-                fontWeight: 700,
                 opacity: shouldReduceMotion ? 1 : 0,
               }}
             >
               <span className="hidden md:inline whitespace-nowrap">
-                GREAT OBUZOME · GTM ENGINEER
+                AI AUTOMATION &amp; GTM ENGINEER
               </span>
-              <span className="block md:hidden">GREAT OBUZOME</span>
+              <span className="block md:hidden">AI AUTOMATION &amp;</span>
               <span className="block md:hidden">GTM ENGINEER</span>
             </p>
 

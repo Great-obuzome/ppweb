@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter_Tight, Geist_Mono, Cormorant_Garamond } from "next/font/google";
+import { Inter_Tight, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -11,12 +11,6 @@ const interTight = Inter_Tight({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["600"],
 });
 
 export const metadata: Metadata = {
@@ -72,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${interTight.variable} ${geistMono.variable} ${cormorant.variable} scroll-smooth`}>
+    <html lang="en" className={`${interTight.variable} ${geistMono.variable} scroll-smooth`}>
       <body className="min-h-screen bg-[#F7F1DB] text-[#050409] font-sans antialiased selection:bg-[#1F4633] selection:text-[#F7F1DB]">
         {children}
       </body>

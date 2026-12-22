@@ -13,20 +13,9 @@ export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const navPillRef = useRef<HTMLElement>(null);
   const { brand, navigation } = siteContent;
   const shouldReduceMotion = useReducedMotion();
-
-  // Fold TGI wordmark into the monogram once scrolled away from the top
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 36);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   // Lightweight IntersectionObserver for dark bands under the navbar strip
   useEffect(() => {
@@ -71,16 +60,16 @@ export function Navbar() {
       {/* Floating Translucent Glass Navbar */}
       <header className="fixed top-0 left-0 right-0 z-50 w-full pt-3.5 pb-2.5 sm:pt-4 sm:pb-3 pointer-events-none transition-colors duration-200">
         <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 select-none">
-          {/* Left: Monogram + TGI wordmark in Cormorant Garamond SemiBold (folds into logo on scroll) */}
+          {/* Left: Monogram logo mark only */}
           <div className="flex-1 pointer-events-auto flex items-center min-w-0">
             <Link
               href="/"
-              aria-label="TGI — Great Obuzome"
+              aria-label={brand.creator}
               className="inline-flex items-center group"
             >
               {/* Interlocking Serif Monogram Icon */}
               <span
-                className="w-[25px] h-[33px] sm:w-[29px] sm:h-[38px] flex-shrink-0 transition-transform duration-200 group-hover:scale-105"
+                className="w-[26px] h-[35px] sm:w-[29px] sm:h-[38px] flex-shrink-0 transition-transform duration-200 group-hover:scale-105"
                 style={{
                   backgroundColor: isDark ? "#F7F1DB" : "#1F4633",
                   WebkitMaskImage: "url(/images/monogram-mask.png)",
@@ -94,33 +83,6 @@ export function Navbar() {
                 }}
                 aria-hidden="true"
               />
-
-              {/* Folding TGI wordmark */}
-              <span
-                className="hidden min-[340px]:inline-flex overflow-hidden items-center"
-                style={{
-                  maxWidth: isScrolled ? "0px" : "96px",
-                  opacity: isScrolled ? 0 : 1,
-                  marginLeft: isScrolled ? "0px" : "9px",
-                  transform: isScrolled
-                    ? "translateX(-10px) scaleX(0.92)"
-                    : "translateX(0px) scaleX(1)",
-                  transformOrigin: "left center",
-                  transition: shouldReduceMotion
-                    ? "none"
-                    : "max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, margin-left 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
-              >
-                <span
-                  className={`font-serif-brand text-[19px] sm:text-[23px] font-semibold tracking-[0.12em] uppercase leading-none whitespace-nowrap transition-colors duration-200 ${
-                    isDark
-                      ? "text-[#F7F1DB] group-hover:text-white"
-                      : "text-[#050409] group-hover:text-[#1F4633]"
-                  }`}
-                >
-                  TGI
-                </span>
-              </span>
             </Link>
           </div>
 
