@@ -1,755 +1,562 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useReducedMotion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { siteContent, ToolItem } from "@/data/content";
 import { ToolIcon } from "./ToolIcon";
-import { WorkflowCanvas } from "./WorkflowCanvas";
 import { LiveHeroCard } from "./LiveHeroCard";
-import { DraggableRingTile } from "./DraggableRingTile";
-import { ArrowUpRight } from "lucide-react";
 
-const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+// Smooth easing curves for choreography
+function easeOutCubic(x: number): number {
+  return 1 - Math.pow(1 - x, 3);
+}
+
+function easeInOutCubic(x: number): number {
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+function clamp01(x: number): number {
+  return Math.max(0, Math.min(1, x));
+}
+
+// Keep current tools in high-contrast brand order (accurate official logos in brand colours)
+const DESKTOP_TOOL_IDS = [
+  "clay",
+  "hubspot",
+  "instantly",
+  "claude",
+  "salesforce",
+  "zapier",
+  "n8n",
+  "google-sheets",
+  "smartlead",
+  "apollo",
+  "make",
+  "slack",
+  "metabase",
+  "openai",
+  "linkedin-sales-nav",
+  "notion",
+];
+
+// Fewer tools for the smaller mobile ellipse
+const MOBILE_TOOL_IDS = [
+  "clay",
+  "hubspot",
+  "instantly",
+  "claude",
+  "n8n",
+  "apollo",
+  "google-sheets",
+  "salesforce",
+  "slack",
+  "openai",
+];
+
+interface ConnectorLines {
+  width: number;
+  height: number;
+  leftPath: string;
+  leftStart: { x: number; y: number };
+  leftEnd: { x: number; y: number };
+  rightPath: string;
+  rightStart: { x: number; y: number };
+  rightEnd: { x: number; y: number };
+}
 
 export function Hero() {
   const { hero, tools } = siteContent;
   const shouldReduceMotion = useReducedMotion();
 
-  // Ring rotation starts right after the subtle tile entrance finishes (no blocking splash screen)
-  const [rotationReady, setRotationReady] = useState(false);
-  const [mobileRotationReady, setMobileRotationReady] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const leftCardWrapRef = useRef<HTMLDivElement>(null);
+  const rightCardWrapRef = useRef<HTMLDivElement>(null);
+  const ringAnchorRef = useRef<HTMLDivElement>(null);
 
-  // Desktop ring states
-  const [isPaused, setIsPaused] = useState(false);
-  const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
-  const [hasDragged, setHasDragged] = useState(false);
-  const [isDraggingTile, setIsDraggingTile] = useState(false);
-  const hoveredToolRef = useRef<string | null>(null);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
-  const [ringSize, setRingSize] = useState(640);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const textBlockRef = useRef<HTMLDivElement>(null);
-  const [contentScale, setContentScale] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
+  const [dims, setDims] = useState({
+    rx: 460,
+    ry: 228,
+    tileSize: 50,
+    gapOffset: 54,
+    rowWidth: 740,
+  });
+  const [connectors, setConnectors] = useState<ConnectorLines | null>(null);
 
-  // Mobile ring states
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [mobileRingDiameter, setMobileRingDiameter] = useState(360);
-  const [mobileHeadlineFontSize, setMobileHeadlineFontSize] = useState(26);
-  const mobileTextRef = useRef<HTMLDivElement>(null);
+  // Refs for smooth 60fps imperative DOM updates during the choreographed timeline
+  const line1Ref = useRef<HTMLSpanElement>(null);
+  const line2Ref = useRef<HTMLSpanElement>(null);
+  const ellipseRef = useRef<SVGEllipseElement>(null);
+  const subBlockRef = useRef<HTMLDivElement>(null);
+  const bottomDesktopRef = useRef<HTMLDivElement>(null);
+  const bottomMobileRef = useRef<HTMLDivElement>(null);
+  const connectorSvgRef = useRef<SVGSVGElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const DesktopHeadingTag: "h1" | "div" = isMobileViewport ? "div" : "h1";
-  const MobileHeadingTag: "h1" | "div" = isMobileViewport ? "h1" : "div";
+  const desktopTools: ToolItem[] = DESKTOP_TOOL_IDS.map((id) =>
+    tools.find((t) => t.id === id)
+  ).filter((t): t is ToolItem => Boolean(t));
 
-  // Start orbit rotation after the quick tile spring arrival
+  const mobileTools: ToolItem[] = MOBILE_TOOL_IDS.map((id) =>
+    tools.find((t) => t.id === id)
+  ).filter((t): t is ToolItem => Boolean(t));
+
+  const activeTools = isMobile ? mobileTools : desktopTools;
+  const activeCount = activeTools.length;
+
+  // Keep latest layout geometry inside a ref so rAF loop never restarts unnecessarily
+  const dimsRef = useRef(dims);
+  dimsRef.current = dims;
+  const isMobileRef = useRef(isMobile);
+  isMobileRef.current = isMobile;
+  const activeCountRef = useRef(activeCount);
+  activeCountRef.current = activeCount;
+
+  // Compute responsive ellipse geometry so whole hero fits cleanly in 1366x768 without clipping
+  const computeLayout = useCallback(() => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const mobile = vw < 768;
+    setIsMobile(mobile);
+
+    if (mobile) {
+      const tileSize = vw < 390 ? 36 : 40;
+      const rx = Math.min(vw * 0.44, 195);
+      const ry = Math.min(vw * 0.42, 186);
+      setDims({
+        rx,
+        ry,
+        tileSize,
+        gapOffset: 46,
+        rowWidth: Math.min(vw - 56, 260),
+      });
+    } else {
+      // Available vertical height inside viewport below navbar (~74px)
+      const availH = Math.max(540, vh - 74);
+      const tileSize = vw >= 1440 ? 50 : vw >= 1200 ? 46 : 42;
+      const tileHalf = tileSize / 2;
+
+      // Reserve vertical space for the bottom cards (~136px) + top/bottom padding (~44px)
+      // so the entire ellipse + bottom cards fit cleanly on 1366x768 with zero clipping
+      const bottomBandReserve = vh <= 800 ? 156 : 148;
+      const maxRy = Math.max(176, Math.min(248, (availH - bottomBandReserve) / 2 - tileHalf));
+      const maxRx = Math.max(340, Math.min(520, vw * 0.39));
+
+      // Keep wide graceful ellipse proportion while respecting available width
+      const ry = Math.round(maxRy);
+      const rx = Math.round(Math.min(maxRx, ry * 2.2));
+
+      // Fit all 16 cards in a neat horizontal row during the opening gap
+      const rowWidth = Math.round(Math.min(vw - 120, Math.max(660, rx * 1.62)));
+
+      setDims({
+        rx,
+        ry,
+        tileSize,
+        gapOffset: 54,
+        rowWidth,
+      });
+    }
+  }, []);
+
   useEffect(() => {
-    if (shouldReduceMotion) {
-      setRotationReady(true);
-      setMobileRotationReady(true);
+    computeLayout();
+    window.addEventListener("resize", computeLayout);
+    return () => window.removeEventListener("resize", computeLayout);
+  }, [computeLayout]);
+
+  // Measure and draw thin SVG connector lines from both bottom cards to the ellipse ring
+  const updateConnectors = useCallback(() => {
+    if (
+      !sectionRef.current ||
+      !ringAnchorRef.current ||
+      !leftCardWrapRef.current ||
+      !rightCardWrapRef.current ||
+      window.innerWidth < 768
+    ) {
+      setConnectors(null);
       return;
     }
 
-    const rotTimer = setTimeout(() => {
-      setRotationReady(true);
-      setMobileRotationReady(true);
-    }, 900);
+    const secRect = sectionRef.current.getBoundingClientRect();
+    const ringRect = ringAnchorRef.current.getBoundingClientRect();
+    const leftRect = leftCardWrapRef.current.getBoundingClientRect();
+    const rightRect = rightCardWrapRef.current.getBoundingClientRect();
 
-    return () => clearTimeout(rotTimer);
-  }, [shouldReduceMotion]);
+    const cx = ringRect.left + ringRect.width / 2 - secRect.left;
+    const cy = ringRect.top + ringRect.height / 2 - secRect.top;
+    const { rx, ry } = dimsRef.current;
 
-  // Check if pointer is released inside the central text safe zone on desktop
-  const checkInsideSafeZone = (clientX: number, clientY: number) => {
-    if (!textBlockRef.current) return false;
-    const rect = textBlockRef.current.getBoundingClientRect();
-    return (
-      clientX >= rect.left - 20 &&
-      clientX <= rect.right + 20 &&
-      clientY >= rect.top - 20 &&
-      clientY <= rect.bottom + 20
-    );
-  };
+    // Attach symmetrically to lower-left and lower-right points of the ellipse track
+    const leftAngle = (140 * Math.PI) / 180;
+    const rightAngle = (40 * Math.PI) / 180;
 
-  // Responsive desktop ring dimension: clamp(520px, min(62vw, 86vh), 780px)
-  useEffect(() => {
-    const handleResize = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      setIsMobileViewport(vw < 768);
-
-      // Desktop ring resize (slightly larger while keeping clean navbar & bottom clearance)
-      if (vw >= 768) {
-        const computed = Math.min(vw * 0.68, vh * 0.90);
-        const maxVerticalFit = vh - 104;
-        const target = Math.min(computed, maxVerticalFit > 540 ? maxVerticalFit : Math.max(540, maxVerticalFit));
-        const clamped = Math.max(540, Math.min(target, 840));
-        setRingSize(clamped);
-      }
-
-      // Mobile ring resize: slightly larger diameter min(96vw, 460px)
-      const mobDiameter = Math.min(vw * 0.96, 460);
-      setMobileRingDiameter(mobDiameter);
-
-      // Mobile safe clearance calculation:
-      // Inner edge of tiles = (diameter - 42) / 2 - 21
-      const mobRadius = (mobDiameter - 42) / 2;
-      const innerTileEdge = mobRadius - 21;
-      const safeRadius = innerTileEdge - 20; // 20px clearance minimum
-
-      // Base desired font size clamp(24px, 7vw, 30px)
-      let calculatedFs = Math.min(30, Math.max(24, vw * 0.07));
-      if (safeRadius < 114) {
-        calculatedFs = 22; // reduce down to minimum of 22px
-      } else if (safeRadius < 124) {
-        calculatedFs = 24;
-      }
-      setMobileHeadlineFontSize(calculatedFs);
+    const leftEnd = {
+      x: cx + rx * Math.cos(leftAngle),
+      y: cy + ry * Math.sin(leftAngle),
+    };
+    const rightEnd = {
+      x: cx + rx * Math.cos(rightAngle),
+      y: cy + ry * Math.sin(rightAngle),
     };
 
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    const leftStart = {
+      x: leftRect.right - secRect.left - 34,
+      y: leftRect.top - secRect.top,
+    };
+    const rightStart = {
+      x: rightRect.left - secRect.left + 34,
+      y: rightRect.top - secRect.top,
+    };
+
+    // Smooth symmetric curves directly from top edge of each card up to the ellipse
+    const leftPath = `M ${leftStart.x} ${leftStart.y} C ${leftStart.x} ${leftStart.y - 36}, ${leftEnd.x} ${leftEnd.y + 38}, ${leftEnd.x} ${leftEnd.y}`;
+    const rightPath = `M ${rightStart.x} ${rightStart.y} C ${rightStart.x} ${rightStart.y - 36}, ${rightEnd.x} ${rightEnd.y + 38}, ${rightEnd.x} ${rightEnd.y}`;
+
+    setConnectors({
+      width: secRect.width,
+      height: secRect.height,
+      leftPath,
+      leftStart,
+      leftEnd,
+      rightPath,
+      rightStart,
+      rightEnd,
+    });
   }, []);
 
-  // Bounding-box collision check on desktop text block
   useEffect(() => {
-    if (!textBlockRef.current) return;
-    const rect = textBlockRef.current.getBoundingClientRect();
-    const radius = (ringSize - 58) / 2;
-    const safeRadius = radius - 29 - 24;
-    const halfH = rect.height / 2;
-    const halfW = rect.width / 2;
-    const cornerDist = Math.sqrt(halfW * halfW + halfH * halfH);
+    const id = requestAnimationFrame(updateConnectors);
+    window.addEventListener("resize", updateConnectors);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("resize", updateConnectors);
+    };
+  }, [dims, isMobile, updateConnectors]);
 
-    if (cornerDist > safeRadius || halfH > safeRadius - 10) {
-      const neededScale = (safeRadius - 8) / Math.max(halfH + 10, cornerDist);
-      const target = Math.max(0.78, Number(neededScale.toFixed(2)));
-      setContentScale((prev) => (Math.abs(prev - target) > 0.02 ? target : prev));
-    } else {
-      setContentScale((prev) => (prev !== 1 ? 1 : prev));
+  // Apply frame state directly for zero-jank choreography
+  const applyFrame = useCallback((elapsed: number, orbitAngle: number) => {
+    const { rx, ry, gapOffset, rowWidth } = dimsRef.current;
+    const mobile = isMobileRef.current;
+    const count = activeCountRef.current;
+
+    // 1. Headline split (0.8–1.6s) and close-up (2.6–3.8s)
+    // Shift whole headline gently upward as subheadline reveals (after 3.5s) so copy block stays centered
+    const openT = easeInOutCubic(clamp01((elapsed - 0.8) / 0.8));
+    const closeT = easeInOutCubic(clamp01((elapsed - 2.6) / 1.2));
+    const gap = gapOffset * (openT - closeT);
+    const settleLiftT = easeInOutCubic(clamp01((elapsed - 3.3) / 0.6));
+    const settleShift = (mobile ? -36 : -40) * settleLiftT;
+
+    if (line1Ref.current) {
+      line1Ref.current.style.transform = `translate3d(0, ${-gap + settleShift}px, 0)`;
     }
-  }, [ringSize]);
+    if (line2Ref.current) {
+      line2Ref.current.style.transform = `translate3d(0, ${gap + settleShift}px, 0)`;
+    }
 
-  // Subtle mouse-parallax on desktop
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setMouseOffset({ x: x * 8, y: y * 8 });
-  };
+    // 2. Thin ellipse track fades in as cards spread into the ring (2.6–3.6s)
+    const ellipseOpacity = easeOutCubic(clamp01((elapsed - 2.6) / 1.0)) * 0.18;
+    if (ellipseRef.current) {
+      ellipseRef.current.style.opacity = String(ellipseOpacity);
+    }
 
-  const handleMouseLeave = () => {
-    setMouseOffset({ x: 0, y: 0 });
-  };
+    // 3. Tool cards: row stagger (1.1–2.5s) -> spread into ellipse (2.6–3.8s) -> continuous slow orbit
+    const spreadT = easeInOutCubic(clamp01((elapsed - 2.6) / 1.2));
+    const staggerSpan = count > 1 ? 1.4 / (count - 1) : 0;
 
-  // Color-alternated list of 16 tools around desktop ring
-  const desktopOrderedToolIds = [
-    "clay",
-    "hubspot",
-    "instantly",
-    "claude",
-    "salesforce",
-    "zapier",
-    "n8n",
-    "google-sheets",
-    "smartlead",
-    "apollo",
-    "make",
-    "slack",
-    "metabase",
-    "openai",
-    "linkedin-sales-nav",
-    "notion",
-  ];
+    for (let i = 0; i < count; i++) {
+      const el = cardRefs.current[i];
+      if (!el) continue;
 
-  const desktopRingTools: ToolItem[] = desktopOrderedToolIds
-    .map((id) => tools.find((t) => t.id === id))
-    .filter((t): t is ToolItem => Boolean(t));
+      const appearStart = 1.1 + i * staggerSpan;
+      const appearT = easeOutCubic(clamp01((elapsed - appearStart) / 0.28));
 
-  const totalDesktopTiles = desktopRingTools.length;
-  const baseTileSize = 58;
-  const desktopRadius = (ringSize - baseTileSize) / 2;
+      // Row coordinate inside the gap
+      let rowX = 0;
+      let rowY = 0;
+      if (mobile) {
+        // Neat 2 rows of 5 inside mobile gap so no card clips horizontally
+        const perRow = 5;
+        const col = i % perRow;
+        const row = Math.floor(i / perRow);
+        const colSpacing = rowWidth / (perRow - 1);
+        rowX = -rowWidth / 2 + col * colSpacing;
+        rowY = (row - 0.5) * 34;
+      } else {
+        const colSpacing = count > 1 ? rowWidth / (count - 1) : 0;
+        rowX = -rowWidth / 2 + i * colSpacing;
+        rowY = 0;
+      }
 
-  // 13 color-alternated tools around mobile ring (12-14 tiles, no similar colors adjacent)
-  const mobileOrderedToolIds = [
-    "clay",          // purple/indigo
-    "hubspot",       // orange
-    "instantly",     // electric blue
-    "claude",        // terracotta
-    "salesforce",    // light blue
-    "zapier",        // vermilion
-    "google-sheets", // green
-    "n8n",           // coral/pink
-    "apollo",        // yellow/black
-    "smartlead",     // violet
-    "slack",         // multi-color
-    "openai",        // emerald/black
-    "make",          // purple
-  ];
+      // Target ellipse position (starts evenly spaced, then orbits smoothly upright)
+      const baseAngle = (i / count) * Math.PI * 2 - Math.PI / 2;
+      const angle = baseAngle + orbitAngle;
+      const ellX = rx * Math.cos(angle);
+      const ellY = ry * Math.sin(angle);
 
-  const mobileRingTools: ToolItem[] = mobileOrderedToolIds
-    .map((id) => tools.find((t) => t.id === id))
-    .filter((t): t is ToolItem => Boolean(t));
+      const x = rowX + (ellX - rowX) * spreadT;
+      const y = rowY + (ellY - rowY) * spreadT;
 
-  const totalMobileTiles = mobileRingTools.length;
-  const mobileRadius = (mobileRingDiameter - 42) / 2;
-  const mobileSafeDiameter = (mobileRadius - 21 - 20) * 2; // R_inner - 20px clearance
+      // Subtle compact scale while seated in row, full crisp size on the ring
+      const rowScale = mobile ? 0.8 : 0.82;
+      const targetScale = rowScale + (1 - rowScale) * spreadT;
+      const scale = (0.72 + 0.28 * appearT) * targetScale;
 
-  // Immediate headline visibility — no blocking splash or blur delay
-  const introStep2Delay = 0;
-  const introStep3BaseDelay = shouldReduceMotion ? 0 : 0.12;
+      el.style.opacity = String(appearT);
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale})`;
+    }
+
+    // 4. After 3.5s: subheadline, "See my work" link, bottom cards, and connector lines fade in
+    const revealT = easeOutCubic(clamp01((elapsed - 3.5) / 0.6));
+    const revealTransform = `translate3d(0, ${(1 - revealT) * 10}px, 0)`;
+
+    if (subBlockRef.current) {
+      subBlockRef.current.style.opacity = String(revealT);
+      subBlockRef.current.style.transform = `translate3d(-50%, ${(1 - revealT) * 10}px, 0)`;
+      subBlockRef.current.style.pointerEvents = revealT > 0.2 ? "auto" : "none";
+    }
+    if (bottomDesktopRef.current) {
+      bottomDesktopRef.current.style.opacity = String(revealT);
+      bottomDesktopRef.current.style.transform = revealTransform;
+    }
+    if (bottomMobileRef.current) {
+      bottomMobileRef.current.style.opacity = String(revealT);
+      bottomMobileRef.current.style.transform = revealTransform;
+    }
+    if (connectorSvgRef.current) {
+      connectorSvgRef.current.style.opacity = String(revealT);
+    }
+  }, []);
+
+  // Main animation controller — respects prefers-reduced-motion immediately
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      applyFrame(10, 0);
+      return;
+    }
+
+    let rafId = 0;
+    const startTime = performance.now();
+    // Slow continuous clockwise turn (~114 seconds per full orbit)
+    const radPerSec = (Math.PI * 2) / 114;
+
+    const tick = (now: number) => {
+      const elapsed = (now - startTime) / 1000;
+      const orbitAngle = elapsed > 3.8 ? (elapsed - 3.8) * radPerSec : 0;
+      applyFrame(elapsed, orbitAngle);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    applyFrame(0, 0);
+    rafId = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(rafId);
+  }, [shouldReduceMotion, applyFrame, activeCount]);
+
+  // Works with your stack mini-card component
+  const renderWorksWithCard = (compact = false) => (
+    <div
+      className={`${
+        compact ? "w-full" : "w-[312px]"
+      } rounded-[20px] bg-[#FFFDF6] border border-[#1F4633]/12 px-5 py-4 shadow-[0_12px_36px_rgba(5,4,9,0.06)] select-none`}
+    >
+      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#1F4633]/10">
+        <span className="text-[13px] font-semibold tracking-[-0.01em] text-[#050409] whitespace-nowrap">
+          Works with your stack
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          {hero.worksWithTools.map((id) => (
+            <div
+              key={id}
+              title={id.toUpperCase()}
+              className="w-8 h-8 rounded-lg bg-white border border-[#1F4633]/10 shadow-[0_2px_6px_rgba(5,4,9,0.04)] flex items-center justify-center p-1.5 flex-shrink-0"
+            >
+              <ToolIcon id={id} className="w-full h-full object-contain" />
+            </div>
+          ))}
+        </div>
+        <span className="text-[12px] font-medium text-[#1F4633] leading-tight text-right">
+          {hero.worksWithSuffix}
+        </span>
+      </div>
+    </div>
+  );
 
   return (
     <section
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="relative w-full min-h-[100svh] md:min-h-[calc(100svh-5rem)] flex flex-col justify-between items-center select-none bg-[#F7F1DB] overflow-hidden"
+      ref={sectionRef}
+      className="relative w-full min-h-[calc(100svh-74px)] md:h-[calc(100svh-74px)] md:min-h-[600px] md:max-h-[960px] flex flex-col justify-between items-center bg-[#F7F1DB] text-[#050409] overflow-x-clip px-5 sm:px-8 pt-4 pb-6 md:pb-5"
     >
-      {/* Workflow Background Canvas */}
-      <WorkflowCanvas />
+      {/* Subtle thin connector lines from bottom cards to ellipse ring (Desktop only) */}
+      {connectors && (
+        <svg
+          ref={connectorSvgRef}
+          width={connectors.width}
+          height={connectors.height}
+          viewBox={`0 0 ${connectors.width} ${connectors.height}`}
+          className="hidden md:block absolute inset-0 pointer-events-none z-[1]"
+          style={{ opacity: shouldReduceMotion ? 1 : 0 }}
+          aria-hidden="true"
+        >
+          <path
+            d={connectors.leftPath}
+            fill="none"
+            stroke="#1F4633"
+            strokeOpacity="0.22"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          <circle cx={connectors.leftStart.x} cy={connectors.leftStart.y} r="3" fill="#1F4633" fillOpacity="0.35" />
+          <circle cx={connectors.leftEnd.x} cy={connectors.leftEnd.y} r="3" fill="#1F4633" fillOpacity="0.35" />
 
-      {/* ================================================================= */}
-      {/* DESKTOP HERO (768px and wider) — Preserved exact desktop layout   */}
-      {/* ================================================================= */}
-      <div className="hidden md:flex flex-col justify-between items-center w-full min-h-[calc(100vh-5rem)] px-6 z-10">
-        <div className="w-full h-1" />
+          <path
+            d={connectors.rightPath}
+            fill="none"
+            stroke="#1F4633"
+            strokeOpacity="0.22"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          <circle cx={connectors.rightStart.x} cy={connectors.rightStart.y} r="3" fill="#1F4633" fillOpacity="0.35" />
+          <circle cx={connectors.rightEnd.x} cy={connectors.rightEnd.y} r="3" fill="#1F4633" fillOpacity="0.35" />
+        </svg>
+      )}
 
-        {/* Center Stage: Desktop Ring & Center-Aligned Text Block */}
-        <div className="relative w-full max-w-7xl flex-1 flex items-center justify-center py-2 my-auto">
-          <div className="relative flex items-center justify-center">
+      {/* Center Stage: Ellipse Tool Ring + Centered Headline/Subheadline/Link */}
+      <div className="relative flex-1 w-full max-w-[1380px] flex items-center justify-center z-10 min-h-[420px] md:min-h-0 md:-mt-1">
+        <div
+          ref={ringAnchorRef}
+          className="relative flex items-center justify-center"
+          style={{
+            width: `${dims.rx * 2 + dims.tileSize}px`,
+            height: `${dims.ry * 2 + dims.tileSize}px`,
+            maxWidth: "100%",
+          }}
+        >
+          {/* Thin Ellipse Track (#1F4633 at low opacity) */}
+          <svg
+            className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
+            viewBox={`${-(dims.rx + dims.tileSize / 2)} ${-(dims.ry + dims.tileSize / 2)} ${dims.rx * 2 + dims.tileSize} ${dims.ry * 2 + dims.tileSize}`}
+            aria-hidden="true"
+          >
+            <ellipse
+              ref={ellipseRef}
+              cx="0"
+              cy="0"
+              rx={dims.rx}
+              ry={dims.ry}
+              fill="none"
+              stroke="#1F4633"
+              strokeWidth="1.25"
+              style={{ opacity: shouldReduceMotion ? 0.18 : 0 }}
+            />
+          </svg>
 
-            {/* Desktop Ring Orbit */}
-            <div
-              className="absolute top-1/2 left-1/2 pointer-events-none transition-transform duration-500 ease-out z-0"
-              style={{
-                transform: `translate(calc(-50% + ${mouseOffset.x}px), calc(-50% + ${mouseOffset.y}px))`,
-                width: `${ringSize}px`,
-                height: `${ringSize}px`,
-              }}
-            >
-              {/* Orbit track */}
-              <motion.div
-                className="absolute inset-0 rounded-full border border-[#1F4633]/12 pointer-events-none"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  aspectRatio: "1 / 1",
-                }}
-                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{
-                  duration: shouldReduceMotion ? 0.2 : 0.6,
-                  delay: shouldReduceMotion ? 0 : introStep3BaseDelay,
-                  ease: EASE_OUT_EXPO,
-                }}
-                suppressHydrationWarning
-              />
-
-              {/* Rotating Circle Orbit Layer */}
+          {/* Tool Cards Layer (always upright; positioned along row -> ellipse -> slow orbit) */}
+          <div className="absolute inset-0 pointer-events-none z-20" aria-hidden="true">
+            {activeTools.map((tool, index) => (
               <div
-                className="absolute inset-0 rounded-full pointer-events-none"
+                key={tool.id}
+                ref={(el) => {
+                  cardRefs.current[index] = el;
+                }}
+                title={tool.name}
+                className="absolute top-1/2 left-1/2 rounded-[12px] md:rounded-[14px] bg-[#FFFDF6] border border-[#1F4633]/10 shadow-[0_8px_22px_rgba(5,4,9,0.08)] flex items-center justify-center p-2 md:p-2.5 will-change-transform"
                 style={{
-                  animationName: rotationReady && !shouldReduceMotion ? "orbitRotate" : "none",
-                  animationDuration: "90s",
-                  animationTimingFunction: "linear",
-                  animationIterationCount: "infinite",
-                  animationPlayState: isPaused ? "paused" : "running",
+                  width: `${dims.tileSize}px`,
+                  height: `${dims.tileSize}px`,
+                  opacity: shouldReduceMotion ? 1 : 0,
                 }}
               >
-                {desktopRingTools.map((tool: ToolItem, index: number) => {
-                  const angleDeg = (index / totalDesktopTiles) * 360;
-                  const angleRad = (angleDeg * Math.PI) / 180;
-                  const x = desktopRadius * Math.cos(angleRad);
-                  const y = desktopRadius * Math.sin(angleRad);
-                  const sizePx = 54 + (index % 3) * 4;
-
-                  const angleClockwiseFromTop = (angleDeg + 90) % 360;
-                  const orderRank = Math.round(angleClockwiseFromTop / (360 / totalDesktopTiles));
-                  const tileDelay = introStep3BaseDelay + orderRank * 0.045;
-
-                  return (
-                    <DraggableRingTile
-                      key={tool.id}
-                      tool={tool}
-                      index={index}
-                      x={x}
-                      y={y}
-                      sizePx={sizePx}
-                      tileDelay={tileDelay}
-                      rotationReady={rotationReady}
-                      isPaused={isPaused}
-                      shouldReduceMotion={Boolean(shouldReduceMotion)}
-                      activeTooltip={activeTooltip}
-                      onTileHover={(hovered, toolName) => {
-                        hoveredToolRef.current = toolName;
-                        if (!isDraggingTile) {
-                          setIsPaused(hovered);
-                          setActiveTooltip(toolName);
-                        }
-                      }}
-                      onTileDragStart={() => {
-                        setIsDraggingTile(true);
-                        setIsPaused(true);
-                        setHasDragged(true);
-                        setActiveTooltip(null);
-                      }}
-                      onTileDragEnd={() => {
-                        setIsDraggingTile(false);
-                        setTimeout(() => {
-                          if (!hoveredToolRef.current) {
-                            setIsPaused(false);
-                          }
-                        }, 400);
-                      }}
-                      checkInsideSafeZone={checkInsideSafeZone}
-                    />
-                  );
-                })}
+                <ToolIcon id={tool.id} className="w-full h-full object-contain" alt={tool.name} />
               </div>
-            </div>
+            ))}
+          </div>
 
-            {/* Desktop Center Text Block — crisp on first paint */}
-            <motion.div
-              ref={textBlockRef}
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.45,
-                delay: introStep2Delay,
-                ease: EASE_OUT_EXPO,
-              }}
-              className="relative z-10 text-center flex flex-col items-center px-4"
+          {/* Centered Copy Block inside the Ellipse */}
+          <div className="relative z-10 flex flex-col items-center text-center px-3">
+            {/* Two-line Headline (Inter Tight 600, -0.035em tracking) — anchored at dead center */}
+            <h1
+              className="font-semibold tracking-[-0.035em] leading-[1.04] text-center"
               style={{
-                transform: contentScale < 1 ? `scale(${contentScale})` : undefined,
-                transformOrigin: "center center",
+                fontWeight: 600,
+                fontSize: isMobile
+                  ? "clamp(23px, 6.6vw, 30px)"
+                  : "clamp(36px, 3.85vw, 56px)",
               }}
             >
-              {/* Desktop Headline (Weight 700 via --hero-weight) */}
-              <DesktopHeadingTag
-                className="tracking-tight leading-[1.12] text-center"
-                style={{
-                  fontWeight: "var(--hero-weight, 700)",
-                  fontSize: `clamp(24px, ${ringSize * 0.076}px, 50px)`,
-                  maxWidth: `min(${ringSize * 0.72}px, 500px)`,
-                  marginBottom: ringSize < 560 ? "8px" : "14px",
-                }}
+              <span
+                ref={line1Ref}
+                className="block text-[#050409] whitespace-nowrap will-change-transform"
               >
-                <span className="block overflow-hidden">
-                  <span className="block text-[#050409]">
-                    I build the systems
-                  </span>
-                </span>
-
-                <span className="block overflow-hidden">
-                  <span className="inline-block text-[#050409]">
-                    that&nbsp;
-                  </span>
-                  <span
-                    className="inline-block text-[#1F4633]"
-                    style={{
-                      backgroundImage: "linear-gradient(90deg, #1F4633 0%, #2F6B4C 100%)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      color: "#1F4633",
-                    }}
-                  >
-                    fill your
-                  </span>
-                </span>
-
-                <span className="block overflow-hidden">
-                  <span
-                    className="block text-[#1F4633]"
-                    style={{
-                      backgroundImage: "linear-gradient(90deg, #1F4633 0%, #2F6B4C 100%)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      color: "#1F4633",
-                    }}
-                  >
-                    pipeline.
-                  </span>
-                </span>
-              </DesktopHeadingTag>
-
-              {/* Sub-line */}
-              <p
-                className="text-[#050409]/75 font-normal leading-relaxed tracking-tight"
-                style={{
-                  fontSize: `clamp(12px, ${ringSize * 0.022}px, 15px)`,
-                  maxWidth: `${ringSize * 0.54}px`,
-                  marginBottom: ringSize < 560 ? "12px" : "18px",
-                }}
+                I build the systems
+              </span>
+              <span
+                ref={line2Ref}
+                className="block text-[#1F4633] whitespace-nowrap will-change-transform"
               >
+                that fill your pipeline.
+              </span>
+            </h1>
+
+            {/* Subheadline & Single Text Link — positioned below headline so gap stays centered */}
+            <div
+              ref={subBlockRef}
+              className="absolute left-1/2 flex flex-col items-center w-[250px] md:w-[440px]"
+              style={{
+                top: isMobile ? "calc(100% - 22px)" : "calc(100% - 24px)",
+                transform: "translate3d(-50%, 0, 0)",
+                opacity: shouldReduceMotion ? 1 : 0,
+              }}
+            >
+              <p className="text-[13px] sm:text-[14px] md:text-[15.5px] font-normal leading-[1.52] text-[#050409]/72 text-center">
                 {hero.subline}
               </p>
 
-              {/* Desktop CTAs */}
-              <div
-                className="flex flex-row items-center justify-center gap-2.5 sm:gap-4"
-                style={{
-                  marginBottom: ringSize < 560 ? "10px" : "16px",
-                }}
+              <Link
+                href={hero.ctaSecondary.href}
+                className="group inline-flex items-center gap-1.5 mt-3.5 md:mt-4 text-[13.5px] md:text-[14.5px] font-medium text-[#1F4633] hover:text-[#050409] underline underline-offset-[5px] decoration-[#1F4633]/35 hover:decoration-[#050409] transition-colors"
               >
-                <a
-                  href={hero.ctaPrimary.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group px-4 py-2 sm:px-6 sm:py-3 rounded-full bg-[#050409] hover:bg-[#1F4633] text-[#F7F1DB] text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] transition-all duration-200 shadow-sm hover:shadow active:scale-95 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
-                >
-                  <span>{hero.ctaPrimary.label}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </a>
-
-                <a
-                  href={hero.ctaSecondary.href}
-                  className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#050409] hover:text-[#1F4633] transition-colors py-1 underline underline-offset-4 decoration-[#050409]/30 hover:decoration-[#1F4633] whitespace-nowrap"
-                >
-                  {hero.ctaSecondary.label}
-                </a>
-              </div>
-
-              {/* "Built with" Row */}
-              <div className="flex items-center justify-center gap-2 text-xs text-[#050409]/70 font-medium">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#050409]/80">
-                  {hero.builtWithLabel}
-                </span>
-                <div className="flex items-center gap-1.5 bg-white/90 backdrop-blur-xs border border-[#050409]/10 px-2.5 py-1 rounded-full shadow-2xs">
-                  {hero.featuredTools.map((toolId) => (
-                    <div
-                      key={toolId}
-                      title={toolId.toUpperCase()}
-                      className="w-4.5 h-4.5 rounded-md flex items-center justify-center p-0.5 hover:scale-115 transition-transform cursor-pointer"
-                    >
-                      <ToolIcon id={toolId} className="w-3.5 h-3.5 object-contain" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Desktop hint pill */}
-              <div className="hidden md:flex justify-center mt-2.5 h-6">
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={
-                    hasDragged
-                      ? { opacity: 0, y: -4, pointerEvents: "none" }
-                      : { opacity: 0.85, y: 0 }
-                  }
-                  transition={{
-                    duration: hasDragged ? 0.35 : 0.6,
-                    delay: hasDragged ? 0 : 1.1,
-                    ease: EASE_OUT_EXPO,
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/80 backdrop-blur-xs border border-[#1F4633]/20 text-[10px] font-semibold tracking-wide text-[#1F4633] shadow-2xs select-none"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]" aria-hidden="true" />
-                  <span>Give them a push</span>
-                </motion.div>
-              </div>
-
-            </motion.div>
-
-          </div>
-        </div>
-
-        {/* Bottom Right: Works With row */}
-        <div className="w-full max-w-7xl px-4 sm:px-10 pb-6 flex items-center justify-end text-xs text-[#050409]/75 select-none z-10">
-          <div className="flex items-center gap-2.5 bg-white/70 backdrop-blur-xs border border-[#050409]/10 px-3.5 py-1.5 rounded-full shadow-2xs">
-            <span className="text-[11px] font-medium tracking-normal text-[#050409]">
-              {hero.worksWithLabel}
-            </span>
-            <div className="flex items-center gap-1.5">
-              {hero.worksWithTools.map((id) => (
-                <div
-                  key={id}
-                  title={id.toUpperCase()}
-                  className="w-5 h-5 rounded-md flex items-center justify-center p-0.5"
-                >
-                  <ToolIcon id={id} className="w-3.5 h-3.5 object-contain" />
-                </div>
-              ))}
+                <span>{hero.ctaSecondary.label}</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
             </div>
-            <span className="text-[11px] font-medium text-[#1F4633] ml-0.5">
-              {hero.worksWithSuffix}
-            </span>
           </div>
         </div>
       </div>
 
-      {/* ================================================================= */}
-      {/* MOBILE HERO (below 768px): True Circular Ring + Inside & Below    */}
-      {/* ================================================================= */}
-      <div className="md:hidden w-full min-h-[100svh] flex flex-col items-center justify-center pt-20 pb-6 px-3 z-10 relative select-none">
-        
-        {/* Centered Group: Ring + Elements Below the Ring */}
-        <div className="flex flex-col items-center w-full my-auto">
-          
-          {/* Circular Ring Container */}
-          <div
-            className="relative flex items-center justify-center shrink-0"
-            style={{
-              width: `${mobileRingDiameter}px`,
-              height: `${mobileRingDiameter}px`,
-              maxWidth: "96vw",
-              maxHeight: "96vw",
-              aspectRatio: "1 / 1",
-            }}
-          >
-            {/* Guide circle orbit track */}
-            <motion.div
-              className="absolute inset-0 rounded-full border border-[#1F4633]/12 pointer-events-none"
-              style={{ width: "100%", height: "100%", aspectRatio: "1 / 1" }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{
-                duration: shouldReduceMotion ? 0.2 : 0.6,
-                delay: shouldReduceMotion ? 0 : introStep3BaseDelay,
-                ease: EASE_OUT_EXPO,
-              }}
-            />
-
-            {/* Rotating Circle Orbit Layer (80s clockwise) */}
-            <div
-              className="absolute inset-0 rounded-full pointer-events-none"
-              style={{
-                animationName: mobileRotationReady && !shouldReduceMotion ? "mobileOrbitRotate" : "none",
-                animationDuration: "80s",
-                animationTimingFunction: "linear",
-                animationIterationCount: "infinite",
-              }}
-            >
-              {mobileRingTools.map((tool, index) => {
-                const angleDeg = (index / totalMobileTiles) * 360;
-                const angleRad = (angleDeg * Math.PI) / 180;
-                const x = mobileRadius * Math.cos(angleRad);
-                const y = mobileRadius * Math.sin(angleRad);
-                const sizePx = 40 + (index % 3) * 2; // 40px, 42px, 44px
-
-                const angleClockwiseFromTop = (angleDeg + 90) % 360;
-                const orderRank = Math.round(angleClockwiseFromTop / (360 / totalMobileTiles));
-                const tileDelay = introStep3BaseDelay + orderRank * 0.045;
-
-                return (
-                  <div
-                    key={`mob-tile-${tool.id}`}
-                    className="absolute top-1/2 left-1/2 pointer-events-none"
-                    style={{
-                      transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
-                      width: `${sizePx}px`,
-                      height: `${sizePx}px`,
-                    }}
-                  >
-                    <motion.div
-                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{
-                        duration: shouldReduceMotion ? 0.2 : 0.45,
-                        delay: shouldReduceMotion ? 0 : tileDelay,
-                        type: shouldReduceMotion ? "tween" : "spring",
-                        stiffness: 140,
-                        damping: 16,
-                      }}
-                      className="w-full h-full"
-                    >
-                      {/* Counter-rotation keeps logos upright */}
-                      <div
-                        className="w-full h-full"
-                        style={{
-                          animationName: mobileRotationReady && !shouldReduceMotion ? "mobileOrbitCounterRotate" : "none",
-                          animationDuration: "80s",
-                          animationTimingFunction: "linear",
-                          animationIterationCount: "infinite",
-                        }}
-                      >
-                        {/* Gentle float (+/- 3px) */}
-                        <div
-                          className="w-full h-full rounded-[10px] bg-white border border-[#050409]/8 shadow-[0_2px_8px_rgba(5,4,9,0.08)] flex items-center justify-center p-2"
-                          style={{
-                            animationName: shouldReduceMotion ? "none" : "mobileTileFloat",
-                            animationDuration: "4s",
-                            animationTimingFunction: "ease-in-out",
-                            animationIterationCount: "infinite",
-                            animationDelay: `${(index * 0.25).toFixed(2)}s`,
-                          }}
-                        >
-                          <ToolIcon id={tool.id} className="w-5 h-5 object-contain" />
-                        </div>
-                      </div>
-                    </motion.div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* TEXT INSIDE THE RING: Headline and Primary Pill Button — crisp on first paint */}
-            <motion.div
-              ref={mobileTextRef}
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.45,
-                delay: introStep2Delay,
-                ease: EASE_OUT_EXPO,
-              }}
-              className="relative z-10 text-center flex flex-col items-center px-2 pointer-events-auto"
-              style={{
-                maxWidth: `${mobileSafeDiameter}px`,
-              }}
-            >
-              {/* Headline: balanced lines, weight 700 via --hero-weight, tight tracking -0.02em, line-height 1.1 */}
-              <MobileHeadingTag
-                className="tracking-[-0.02em] leading-[1.1] text-center [text-wrap:balance]"
-                style={{
-                  fontWeight: "var(--hero-weight, 700)",
-                  fontSize: `${mobileHeadlineFontSize}px`,
-                  maxWidth: `${mobileSafeDiameter - 6}px`,
-                  marginBottom: "12px",
-                }}
-              >
-                <span className="text-[#050409]">
-                  I build the systems that{" "}
-                </span>
-                <span
-                  className="text-[#1F4633]"
-                  style={{
-                    backgroundImage: "linear-gradient(90deg, #1F4633 0%, #2F6B4C 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    color: "#1F4633",
-                  }}
-                >
-                  fill your pipeline.
-                </span>
-              </MobileHeadingTag>
-
-              {/* Primary Pill Button: height 48px, 14px medium-weight text */}
-              <a
-                href={hero.ctaPrimary.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-[48px] px-5 sm:px-6 rounded-full bg-[#050409] hover:bg-[#1F4633] text-[#F7F1DB] text-[14px] font-medium transition-all duration-200 shadow-sm hover:shadow flex items-center justify-center gap-2 max-w-[230px] whitespace-nowrap active:scale-95"
-              >
-                <span>Book a free discovery call</span>
-                <ArrowUpRight className="w-4 h-4 text-[#F7F1DB]" />
-              </a>
-            </motion.div>
-
-          </div>
-
-          {/* TEXT BELOW THE RING (24-32px gap): Sub-line, See my work link, Built with row */}
-          <motion.div
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.6,
-              delay: shouldReduceMotion ? 0 : (introStep2Delay + 0.25),
-              ease: EASE_OUT_EXPO,
-            }}
-            className="w-full flex flex-col items-center text-center mt-6 sm:mt-7 px-4 gap-3.5 z-10"
-          >
-            {/* Sub-line: 16px, 70% opacity, centered, max-width 320px */}
-            <p className="text-[15px] sm:text-[16px] text-[#050409]/70 leading-relaxed font-normal max-w-[320px] text-center">
-              {hero.subline}
-            </p>
-
-            {/* "See my work" link */}
-            <a
-              href={hero.ctaSecondary.href}
-              className="text-xs font-bold uppercase tracking-[0.16em] text-[#050409] hover:text-[#1F4633] transition-colors py-1 underline underline-offset-4 decoration-[#050409]/30 hover:decoration-[#1F4633]"
-            >
-              {hero.ctaSecondary.label}
-            </a>
-
-            {/* "Built with" row (muted, small) */}
-            <div className="flex items-center justify-center gap-2 text-xs text-[#050409]/70 font-medium mt-0.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#050409]/60">
-                {hero.builtWithLabel}
-              </span>
-              <div className="flex items-center gap-1.5 bg-white/70 border border-[#050409]/10 px-2.5 py-1 rounded-full shadow-2xs">
-                {hero.featuredTools.map((toolId) => (
-                  <div
-                    key={`mob-built-${toolId}`}
-                    className="w-4 h-4 rounded flex items-center justify-center p-0.5"
-                  >
-                    <ToolIcon id={toolId} className="w-3.5 h-3.5 object-contain" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
+      {/* Desktop Bottom Cards (positioned in lower-left & lower-right with connector lines) */}
+      <div
+        ref={bottomDesktopRef}
+        className="hidden md:flex w-full max-w-[1380px] items-end justify-between z-20 pointer-events-auto"
+        style={{ opacity: shouldReduceMotion ? 1 : 0 }}
+      >
+        <div ref={leftCardWrapRef}>
+          <LiveHeroCard />
         </div>
-
+        <div ref={rightCardWrapRef}>{renderWorksWithCard(false)}</div>
       </div>
-      {/* Lower-left Live Hero Card (desktop only: 1280px+) */}
-      <div className="hidden min-[1280px]:block absolute left-6 xl:left-12 bottom-7 z-20 pointer-events-auto">
+
+      {/* Mobile Bottom Cards (stacked cleanly below the smaller ring) */}
+      <div
+        ref={bottomMobileRef}
+        className="flex md:hidden flex-col items-center gap-3 w-full max-w-[380px] mt-1 z-20"
+        style={{ opacity: shouldReduceMotion ? 1 : 0 }}
+      >
+        <div className="flex flex-col items-center" aria-hidden="true">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]/35" />
+          <span className="w-px h-7 bg-[#1F4633]/22" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]/35" />
+        </div>
         <LiveHeroCard />
+        {renderWorksWithCard(true)}
       </div>
-
-      {/* Orbit, Float and Mobile Keyframe Animations */}
-      <style jsx global>{`
-        @keyframes orbitRotate {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
-        }
-        @keyframes orbitCounterRotate {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(-360deg);
-          }
-        }
-        @keyframes mobileOrbitRotate {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
-        }
-        @keyframes mobileOrbitCounterRotate {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(-360deg);
-          }
-        }
-        @keyframes toolFloat {
-          0%,
-          100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-5px);
-          }
-        }
-        @keyframes mobileTileFloat {
-          0%,
-          100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-3px);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          div[style*="orbitRotate"],
-          div[style*="orbitCounterRotate"],
-          div[style*="mobileOrbitRotate"],
-          div[style*="mobileOrbitCounterRotate"],
-          div[style*="toolFloat"],
-          div[style*="mobileTileFloat"] {
-            animation: none !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

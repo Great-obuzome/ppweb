@@ -6,18 +6,19 @@
   --dark-bg: #050409;
   --accent-green: #1F4633;
   --cream: #F7F1DB;
-  --hero-weight: 700;
+  --card-surface: #FFFDF6;
+  --hero-weight: 600;
 }
 
 @theme {
   --color-dark: #050409;
   --color-forest: #1F4633;
   --color-cream: #F7F1DB;
-  --color-cream-light: #FAF6E8;
+  --color-cream-light: #FFFDF6;
   --color-cream-dark: #EFE8CE;
   --color-forest-dark: #153324;
   --color-forest-light: #2A5E45;
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 }
 

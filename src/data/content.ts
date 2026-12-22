@@ -223,6 +223,7 @@ export const siteContent: PortfolioContent = {
 
   navigation: {
     links: [
+      { label: "Home", href: "/" },
       { label: "Work", href: "/work" },
       { label: "Services", href: "/services" },
       { label: "Demo", href: "/demo" },
@@ -230,19 +231,19 @@ export const siteContent: PortfolioContent = {
       { label: "Contact", href: "/contact" },
     ],
     ctaSecondary: { label: "Book a call", href: "https://calendly.com/upbynature/discovery-call" },
-    ctaPrimary: { label: "Work with me", href: "/contact" },
+    ctaPrimary: { label: "Work with me", href: "https://calendly.com/upbynature/discovery-call" },
   },
 
   hero: {
     headline: {
-      lead: "I build the systems that",
-      accent: "fill your pipeline.",
+      lead: "I build the systems",
+      accent: "that fill your pipeline.",
     },
-    subline: "AI automation & GTM engineer. Clay, n8n, Claude, Apollo and HubSpot systems for logistics, freight and B2B teams.",
+    subline: "Outbound and follow-up systems that help logistics, freight and B2B teams book more calls.",
     ctaPrimary: { label: "Book a free discovery call", href: "https://calendly.com/upbynature/discovery-call" },
     ctaSecondary: { label: "See my work", href: "/work" },
     builtWithLabel: "Built with",
-    worksWithLabel: "Works with",
+    worksWithLabel: "Works with your stack",
     worksWithSuffix: "+100 more integrations",
     featuredTools: ["clay", "n8n", "claude", "hubspot", "instantly"],
     worksWithTools: ["salesforce", "apollo", "smartlead", "make"],

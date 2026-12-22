@@ -7,19 +7,29 @@ import { motion, useReducedMotion } from "framer-motion";
 import { siteContent } from "@/data/content";
 import { Menu, X } from "lucide-react";
 
-const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+const EASE_SMOOTH = [0.22, 1, 0.36, 1] as const;
 
 export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const navPillRef = useRef<HTMLElement>(null);
   const { brand, navigation } = siteContent;
   const shouldReduceMotion = useReducedMotion();
-  const navDelay = 0;
 
+  // Detect scroll away from top for folding wordmark into monogram
   useEffect(() => {
-    // Lightweight IntersectionObserver for dark bands under the top navbar strip
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Lightweight IntersectionObserver for dark bands under the navbar strip
+  useEffect(() => {
     const darkElements = Array.from(
       document.querySelectorAll<HTMLElement>('[data-nav-theme="dark"]')
     );
@@ -49,34 +59,28 @@ export function Navbar() {
     };
   }, [pathname]);
 
+  const isBookingExternal =
+    navigation.ctaPrimary.href.startsWith("http://") ||
+    navigation.ctaPrimary.href.startsWith("https://");
+
   return (
     <>
-      {/* Flow Spacer preserving layout space so Hero and other sections remain unaffected */}
-      <div className="w-full h-18 sm:h-20 pointer-events-none select-none" aria-hidden="true" />
+      {/* Flow Spacer preserving layout space */}
+      <div className="w-full h-[68px] sm:h-[74px] pointer-events-none select-none" aria-hidden="true" />
 
       {/* Floating Translucent Glass Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full pt-4 pb-3 sm:pt-5 sm:pb-3 pointer-events-none transition-colors duration-200">
-        <div className="w-full max-w-7xl mx-auto px-6 sm:px-10 flex items-center justify-between select-none">
-          
-          {/* Left: Brand Lockup [Icon] [UPBYNATURE] */}
-          <motion.div
-            className="flex-1 pointer-events-auto flex items-center"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.6,
-              delay: shouldReduceMotion ? 0 : navDelay,
-              ease: EASE_OUT_EXPO,
-            }}
-            suppressHydrationWarning
-          >
+      <header className="fixed top-0 left-0 right-0 z-50 w-full pt-3.5 pb-2.5 sm:pt-4 sm:pb-3 pointer-events-none transition-colors duration-200">
+        <div className="w-full max-w-[1380px] mx-auto px-5 sm:px-8 flex items-center justify-between gap-4 select-none">
+          {/* Left: Monogram + UPBYNATURE wordmark (folds smoothly into monogram on scroll) */}
+          <div className="flex-1 pointer-events-auto flex items-center min-w-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-3 sm:gap-3.5 group"
+              aria-label={brand.name}
+              className="inline-flex items-center group"
             >
               {/* Interlocking Serif Monogram Icon */}
               <span
-                className="w-[25px] h-[34px] sm:w-[30px] sm:h-[40px] flex-shrink-0 transition-colors duration-200"
+                className="w-[26px] h-[34px] sm:w-[28px] sm:h-[37px] flex-shrink-0 transition-colors duration-200"
                 style={{
                   backgroundColor: isDark ? "#F7F1DB" : "#1F4633",
                   WebkitMaskImage: "url(/images/monogram-mask.png)",
@@ -90,87 +94,73 @@ export function Navbar() {
                 }}
                 aria-hidden="true"
               />
+
+              {/* Folding wordmark wrapper */}
               <span
-                className={`text-base sm:text-lg font-bold tracking-[0.25em] uppercase transition-colors duration-200 ${
-                  isDark
-                    ? "text-[#F7F1DB] group-hover:text-white"
-                    : "text-[#050409] group-hover:text-[#1F4633]"
-                }`}
+                className="overflow-hidden inline-flex items-center"
+                style={{
+                  maxWidth: isScrolled ? "0px" : "220px",
+                  opacity: isScrolled ? 0 : 1,
+                  marginLeft: isScrolled ? "0px" : "12px",
+                  transform: isScrolled ? "translateX(-12px) scaleX(0.92)" : "translateX(0px) scaleX(1)",
+                  transformOrigin: "left center",
+                  transition: shouldReduceMotion
+                    ? "none"
+                    : "max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, margin-left 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
               >
-                {brand.name}
+                <span
+                  className={`text-[15px] sm:text-[16px] font-semibold tracking-[0.22em] uppercase whitespace-nowrap transition-colors duration-200 ${
+                    isDark
+                      ? "text-[#F7F1DB] group-hover:text-white"
+                      : "text-[#050409] group-hover:text-[#1F4633]"
+                  }`}
+                >
+                  {brand.name}
+                </span>
               </span>
             </Link>
-          </motion.div>
+          </div>
 
-          {/* Center: Translucent Glass Floating Navbar Pill */}
-          <motion.nav
+          {/* Center: Translucent Glass Floating Pill */}
+          <nav
             ref={navPillRef}
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.6,
-              delay: shouldReduceMotion ? 0 : navDelay,
-              ease: EASE_OUT_EXPO,
-            }}
-            suppressHydrationWarning
-            className="hidden md:flex items-center p-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.16em] relative pointer-events-auto transition-all duration-200 select-none glass-nav-pill"
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center p-1 rounded-full text-[13px] font-medium relative pointer-events-auto transition-all duration-200 select-none glass-nav-pill"
             style={{
               backgroundColor: isDark
-                ? "rgba(5, 4, 9, 0.58)"
-                : "rgba(247, 241, 219, 0.80)",
-              backdropFilter: "blur(18px) saturate(1.6)",
-              WebkitBackdropFilter: "blur(18px) saturate(1.6)",
+                ? "rgba(5, 4, 9, 0.62)"
+                : "rgba(255, 253, 246, 0.72)",
+              backdropFilter: "blur(18px) saturate(1.5)",
+              WebkitBackdropFilter: "blur(18px) saturate(1.5)",
               border: isDark
-                ? "1px solid rgba(255, 255, 255, 0.22)"
-                : "1px solid rgba(255, 255, 255, 0.55)",
+                ? "1px solid rgba(255, 255, 255, 0.18)"
+                : "1px solid rgba(31, 70, 51, 0.12)",
               boxShadow: isDark
-                ? [
-                    "0 0 0 1px rgba(255, 255, 255, 0.08)",
-                    "inset 0 1px 0 rgba(255, 255, 255, 0.35)",
-                    "inset 0 -1px 0 rgba(0, 0, 0, 0.20)",
-                    "0 8px 30px rgba(0, 0, 0, 0.35)",
-                  ].join(", ")
-                : [
-                    "0 0 0 1px rgba(31, 70, 51, 0.08)",
-                    "inset 0 1px 0 rgba(255, 255, 255, 0.70)",
-                    "inset 0 -1px 0 rgba(31, 70, 51, 0.06)",
-                    "0 8px 30px rgba(5, 4, 9, 0.08)",
-                  ].join(", "),
-              borderRadius: "9999px",
+                ? "0 8px 30px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2)"
+                : "0 8px 28px rgba(5, 4, 9, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
             }}
           >
-            {/* Subtle diagonal sheen layer: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0) 55%) */}
-            <div
-              className="absolute inset-0 rounded-full pointer-events-none transition-opacity duration-200"
-              style={{
-                background: isDark
-                  ? "linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%)"
-                  : "linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 55%)",
-              }}
-              aria-hidden="true"
-            />
-
-            {/* Links with Sliding Active Highlight Pill */}
-            <div className="flex items-center space-x-1 sm:space-x-1.5 relative z-10">
+            <div className="flex items-center gap-0.5 relative z-10">
               {navigation.links.map((link) => {
                 const isActive =
-                  pathname === link.href ||
-                  (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+                  link.href === "/"
+                    ? pathname === "/"
+                    : pathname === link.href || pathname.startsWith(`${link.href}/`);
                 return (
                   <Link
                     key={link.label}
                     href={link.href}
-                    className={`relative px-4 py-1.5 rounded-full transition-colors duration-200 z-10 ${
+                    className={`relative px-4 py-1.5 rounded-full transition-colors duration-200 z-10 whitespace-nowrap ${
                       isDark
                         ? isActive
-                          ? "text-[#F7F1DB] font-bold"
-                          : "text-[#F7F1DB]/80 hover:text-white"
+                          ? "text-[#F7F1DB] font-semibold"
+                          : "text-[#F7F1DB]/75 hover:text-white"
                         : isActive
-                        ? "text-[#050409] font-bold"
-                        : "text-[#050409]/80 hover:text-[#050409]"
+                        ? "text-[#050409] font-semibold"
+                        : "text-[#050409]/70 hover:text-[#050409]"
                     }`}
                   >
-                    {/* Sliding pill highlight for active route */}
                     {isActive && (
                       <motion.span
                         layoutId="activeNavPillHighlight"
@@ -180,11 +170,11 @@ export function Navbar() {
                             ? "rgba(255, 255, 255, 0.16)"
                             : "rgba(31, 70, 51, 0.10)",
                         }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 400,
-                          damping: 32,
-                        }}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 380, damping: 32 }
+                        }
                       />
                     )}
                     <span>{link.label}</span>
@@ -192,64 +182,48 @@ export function Navbar() {
                 );
               })}
             </div>
-          </motion.nav>
+          </nav>
 
-          {/* Right: CTA Links & Buttons */}
-          <motion.div
-            className="hidden sm:flex flex-1 items-center justify-end space-x-5 pointer-events-auto"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.6,
-              delay: shouldReduceMotion ? 0 : navDelay,
-              ease: EASE_OUT_EXPO,
-            }}
-            suppressHydrationWarning
-          >
-            <a
-              href={navigation.ctaSecondary.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-200 ${
-                isDark
-                  ? "text-[#F7F1DB]/85 hover:text-white"
-                  : "text-[#050409]/80 hover:text-[#050409]"
-              }`}
-            >
-              {navigation.ctaSecondary.label}
-            </a>
-
-            <Link
-              href={navigation.ctaPrimary.href}
-              className={`text-xs font-bold uppercase tracking-[0.14em] px-6 py-2.5 rounded-full transition-all duration-200 shadow-sm hover:shadow active:scale-95 ${
-                isDark
-                  ? "bg-[#F7F1DB] text-[#1F4633] hover:bg-white"
-                  : "bg-[#050409] text-[#F7F1DB] hover:bg-[#1F4633]"
-              }`}
-            >
-              {navigation.ctaPrimary.label}
-            </Link>
-          </motion.div>
+          {/* Right: "Work with me" CTA button ONLY (no "Book a call") */}
+          <div className="hidden md:flex flex-1 items-center justify-end pointer-events-auto">
+            {isBookingExternal ? (
+              <a
+                href={navigation.ctaPrimary.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`text-[13px] font-medium px-5 py-2.5 rounded-full transition-all duration-200 shadow-sm hover:shadow active:scale-95 whitespace-nowrap ${
+                  isDark
+                    ? "bg-[#F7F1DB] text-[#050409] hover:bg-white"
+                    : "bg-[#050409] text-[#F7F1DB] hover:bg-[#1F4633]"
+                }`}
+              >
+                {navigation.ctaPrimary.label}
+              </a>
+            ) : (
+              <Link
+                href={navigation.ctaPrimary.href}
+                className={`text-[13px] font-medium px-5 py-2.5 rounded-full transition-all duration-200 shadow-sm hover:shadow active:scale-95 whitespace-nowrap ${
+                  isDark
+                    ? "bg-[#F7F1DB] text-[#050409] hover:bg-white"
+                    : "bg-[#050409] text-[#F7F1DB] hover:bg-[#1F4633]"
+                }`}
+              >
+                {navigation.ctaPrimary.label}
+              </Link>
+            )}
+          </div>
 
           {/* Mobile Menu Toggle Button */}
-          <motion.div
-            className="flex sm:hidden items-center pointer-events-auto"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{
-              duration: shouldReduceMotion ? 0.2 : 0.6,
-              delay: shouldReduceMotion ? 0 : navDelay,
-              ease: EASE_OUT_EXPO,
-            }}
-            suppressHydrationWarning
-          >
+          <div className="flex md:hidden items-center pointer-events-auto">
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Navigation Menu"
-              className={`p-1.5 transition-colors duration-200 ${
+              aria-expanded={mobileMenuOpen}
+              className={`p-2 rounded-full transition-colors duration-200 ${
                 isDark
-                  ? "text-[#F7F1DB] hover:text-white"
-                  : "text-[#050409] hover:text-[#1F4633]"
+                  ? "text-[#F7F1DB] hover:bg-white/10"
+                  : "text-[#050409] hover:bg-[#1F4633]/10"
               }`}
             >
               {mobileMenuOpen ? (
@@ -258,61 +232,48 @@ export function Navbar() {
                 <Menu className="w-5 h-5" />
               )}
             </button>
-          </motion.div>
-
+          </div>
         </div>
 
-        {/* Mobile Drawer with Matching Translucent Glass Style */}
+        {/* Mobile Collapsed Drawer */}
         {mobileMenuOpen && (
           <div
-            className="fixed inset-x-4 top-20 rounded-2xl p-6 flex flex-col space-y-4 md:hidden z-50 pointer-events-auto animate-in fade-in slide-in-from-top-4 duration-200 glass-drawer"
+            className="fixed inset-x-4 top-[68px] rounded-2xl p-5 flex flex-col gap-3 md:hidden z-50 pointer-events-auto glass-drawer"
             style={{
               backgroundColor: isDark
-                ? "rgba(255, 255, 255, 0.16)"
-                : "rgba(255, 255, 255, 0.55)",
-              backdropFilter: "blur(20px) saturate(1.6)",
-              WebkitBackdropFilter: "blur(20px) saturate(1.6)",
+                ? "rgba(5, 4, 9, 0.88)"
+                : "rgba(255, 253, 246, 0.94)",
+              backdropFilter: "blur(20px) saturate(1.5)",
+              WebkitBackdropFilter: "blur(20px) saturate(1.5)",
               border: isDark
-                ? "1px solid rgba(255, 255, 255, 0.22)"
-                : "1px solid rgba(255, 255, 255, 0.60)",
-              boxShadow: isDark
-                ? "0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.20), 0 16px 40px rgba(0, 0, 0, 0.50)"
-                : "0 0 0 1px rgba(31, 70, 51, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.70), inset 0 -1px 0 rgba(31, 70, 51, 0.06), 0 16px 40px rgba(5, 4, 9, 0.12)",
+                ? "1px solid rgba(255, 255, 255, 0.16)"
+                : "1px solid rgba(31, 70, 51, 0.14)",
+              boxShadow: "0 16px 40px rgba(5, 4, 9, 0.16)",
             }}
           >
-            {/* Diagonal sheen overlay for drawer */}
             <div
-              className="absolute inset-0 rounded-2xl pointer-events-none"
-              style={{
-                background: isDark
-                  ? "linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 60%)"
-                  : "linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 60%)",
-              }}
-              aria-hidden="true"
-            />
-
-            <div
-              className={`flex flex-col space-y-2 pb-3 border-b relative z-10 ${
+              className={`flex flex-col gap-1 pb-3 border-b ${
                 isDark ? "border-white/10" : "border-[#1F4633]/10"
               }`}
             >
               {navigation.links.map((link) => {
                 const isActive =
-                  pathname === link.href ||
-                  (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+                  link.href === "/"
+                    ? pathname === "/"
+                    : pathname === link.href || pathname.startsWith(`${link.href}/`);
                 return (
                   <Link
                     key={link.label}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`text-sm font-semibold tracking-wider uppercase py-2 px-3 rounded-xl transition-colors ${
+                    className={`text-sm font-medium py-2.5 px-3 rounded-xl transition-colors ${
                       isDark
                         ? isActive
-                          ? "text-[#F7F1DB] bg-white/10 font-bold"
+                          ? "text-[#F7F1DB] bg-white/12 font-semibold"
                           : "text-[#F7F1DB]/80 hover:text-white"
                         : isActive
-                        ? "text-[#050409] bg-[#1F4633]/10 font-bold"
-                        : "text-[#050409] hover:text-[#1F4633]"
+                        ? "text-[#050409] bg-[#1F4633]/10 font-semibold"
+                        : "text-[#050409]/80 hover:text-[#1F4633]"
                     }`}
                   >
                     {link.label}
@@ -321,43 +282,44 @@ export function Navbar() {
               })}
             </div>
 
-            <div className="flex flex-col gap-3 pt-1 relative z-10">
+            {isBookingExternal ? (
               <a
-                href={navigation.ctaSecondary.href}
+                href={navigation.ctaPrimary.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`text-center text-xs font-bold uppercase tracking-wider py-2 rounded-full border transition-colors ${
+                className={`text-center text-sm font-medium py-2.5 rounded-full transition-colors shadow-sm ${
                   isDark
-                    ? "border-[#F7F1DB]/30 text-[#F7F1DB] hover:border-[#F7F1DB] hover:bg-white/10"
-                    : "border-[#050409]/20 text-[#050409] hover:border-[#1F4633] hover:bg-white/50"
+                    ? "bg-[#F7F1DB] text-[#050409] hover:bg-white"
+                    : "bg-[#050409] text-[#F7F1DB] hover:bg-[#1F4633]"
                 }`}
               >
-                {navigation.ctaSecondary.label}
+                {navigation.ctaPrimary.label}
               </a>
+            ) : (
               <Link
                 href={navigation.ctaPrimary.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`text-center text-xs font-bold uppercase tracking-wider py-2.5 rounded-full transition-colors shadow-sm ${
+                className={`text-center text-sm font-medium py-2.5 rounded-full transition-colors shadow-sm ${
                   isDark
-                    ? "bg-[#F7F1DB] text-[#1F4633] hover:bg-white"
+                    ? "bg-[#F7F1DB] text-[#050409] hover:bg-white"
                     : "bg-[#050409] text-[#F7F1DB] hover:bg-[#1F4633]"
                 }`}
               >
                 {navigation.ctaPrimary.label}
               </Link>
-            </div>
+            )}
           </div>
         )}
 
-        {/* Fallback for browsers that do not support backdrop-filter */}
+        {/* Fallback for browsers without backdrop-filter */}
         <style jsx global>{`
           @supports not ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
             .glass-nav-pill {
-              background-color: rgba(247, 241, 219, 0.92) !important;
+              background-color: rgba(255, 253, 246, 0.94) !important;
             }
             .glass-drawer {
-              background-color: rgba(247, 241, 219, 0.96) !important;
+              background-color: rgba(255, 253, 246, 0.98) !important;
             }
           }
         `}</style>
