@@ -4,11 +4,12 @@ import React, { useState, useMemo } from "react";
 import { Navbar } from "@/components/Navbar";
 import { FinalCtaAndFooter } from "@/components/FinalCtaAndFooter";
 import { projects, ProjectItem } from "@/data/projects";
+import { blueprints } from "@/data/blueprints";
 import { siteContent } from "@/data/content";
 import { ProjectCard } from "@/components/ProjectCard";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
 import { SectionHeader } from "@/components/SectionHeader";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, Download, FileJson, FileText } from "lucide-react";
 
 type CategoryFilter = "All" | "Clay" | "n8n" | "Outbound" | "AI Agents" | "Dashboards";
 
@@ -132,6 +133,58 @@ export default function WorkLibraryPage() {
             </button>
           </div>
         )}
+
+        {/* Open Blueprints & Downloadable Artifacts Strip */}
+        <section className="mt-16 pt-12 border-t border-[#1F4633]/15">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1F4633] block mb-1.5">
+                Open blueprints
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#050409]">
+                Inspectable n8n workflows &amp; outbound SOPs
+              </h2>
+            </div>
+            <span className="text-xs text-[#050409]/65 max-w-xs sm:text-right">
+              Real starter JSON files and checklists you can import or adapt right away.
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {blueprints.map((bp) => (
+              <a
+                key={bp.id}
+                href={bp.fileUrl}
+                download={bp.fileName}
+                className="group flex flex-col justify-between p-4 rounded-2xl bg-white/80 hover:bg-white border border-[#1F4633]/15 hover:border-[#1F4633]/40 shadow-2xs hover:shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#1F4633]/10 text-[#1F4633]">
+                      {bp.format === "n8n JSON" ? (
+                        <FileJson className="w-3 h-3" aria-hidden="true" />
+                      ) : (
+                        <FileText className="w-3 h-3" aria-hidden="true" />
+                      )}
+                      {bp.format}
+                    </span>
+                    <Download className="w-3.5 h-3.5 text-[#1F4633]/70 group-hover:text-[#1F4633] transition-colors" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-sm font-bold text-[#050409] group-hover:text-[#1F4633] transition-colors leading-snug mb-1.5">
+                    {bp.title}
+                  </h3>
+                  <p className="text-xs text-[#050409]/70 leading-relaxed">
+                    {bp.description}
+                  </p>
+                </div>
+
+                <span className="mt-4 pt-3 border-t border-[#1F4633]/10 text-[11px] font-mono text-[#1F4633] font-semibold truncate">
+                  ↓ {bp.fileName}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
       </main>
 
       {/* Case Study Detail Modal */}

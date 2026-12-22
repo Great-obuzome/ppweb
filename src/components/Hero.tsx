@@ -75,17 +75,17 @@ export function Hero() {
       const vh = window.innerHeight;
       setIsMobileViewport(vw < 768);
 
-      // Desktop ring resize
+      // Desktop ring resize (slightly larger while keeping clean navbar & bottom clearance)
       if (vw >= 768) {
-        const computed = Math.min(vw * 0.62, vh * 0.86);
-        const maxVerticalFit = vh - 116;
-        const target = Math.min(computed, maxVerticalFit > 520 ? maxVerticalFit : Math.max(520, maxVerticalFit));
-        const clamped = Math.max(520, Math.min(target, 780));
+        const computed = Math.min(vw * 0.68, vh * 0.90);
+        const maxVerticalFit = vh - 104;
+        const target = Math.min(computed, maxVerticalFit > 540 ? maxVerticalFit : Math.max(540, maxVerticalFit));
+        const clamped = Math.max(540, Math.min(target, 840));
         setRingSize(clamped);
       }
 
-      // Mobile ring resize: diameter min(94vw, 440px)
-      const mobDiameter = Math.min(vw * 0.94, 440);
+      // Mobile ring resize: slightly larger diameter min(96vw, 460px)
+      const mobDiameter = Math.min(vw * 0.96, 460);
       setMobileRingDiameter(mobDiameter);
 
       // Mobile safe clearance calculation:
@@ -491,8 +491,8 @@ export function Hero() {
             style={{
               width: `${mobileRingDiameter}px`,
               height: `${mobileRingDiameter}px`,
-              maxWidth: "94vw",
-              maxHeight: "94vw",
+              maxWidth: "96vw",
+              maxHeight: "96vw",
               aspectRatio: "1 / 1",
             }}
           >

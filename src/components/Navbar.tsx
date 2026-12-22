@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { siteContent } from "@/data/content";
 import { Menu, X } from "lucide-react";
@@ -9,16 +10,16 @@ import { Menu, X } from "lucide-react";
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
 export function Navbar() {
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
-  const [activeLink, setActiveLink] = useState<string | null>(null);
   const navPillRef = useRef<HTMLElement>(null);
   const { brand, navigation } = siteContent;
   const shouldReduceMotion = useReducedMotion();
   const navDelay = 0;
 
   useEffect(() => {
-    // 1. Lightweight IntersectionObserver for dark bands under the top navbar strip
+    // Lightweight IntersectionObserver for dark bands under the top navbar strip
     const darkElements = Array.from(
       document.querySelectorAll<HTMLElement>('[data-nav-theme="dark"]')
     );
@@ -43,34 +44,10 @@ export function Navbar() {
 
     darkElements.forEach((el) => darkObserver.observe(el));
 
-    // 2. Active section tracking via IntersectionObserver (zero scroll layout thrashing)
-    const sectionIds = ["work", "services", "demo", "process", "about", "contact"];
-    const sectionElements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        const intersecting = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (intersecting.length > 0) {
-          setActiveLink(`#${intersecting[0].target.id}`);
-        }
-      },
-      {
-        rootMargin: "-22% 0px -60% 0px",
-        threshold: 0,
-      }
-    );
-
-    sectionElements.forEach((el) => sectionObserver.observe(el));
-
     return () => {
       darkObserver.disconnect();
-      sectionObserver.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <>
@@ -176,12 +153,13 @@ export function Navbar() {
             {/* Links with Sliding Active Highlight Pill */}
             <div className="flex items-center space-x-1 sm:space-x-1.5 relative z-10">
               {navigation.links.map((link) => {
-                const isActive = activeLink === link.href.replace(/^\//, "");
+                const isActive =
+                  pathname === link.href ||
+                  (link.href !== "/" && pathname.startsWith(`${link.href}/`));
                 return (
-                  <a
+                  <Link
                     key={link.label}
                     href={link.href}
-                    onClick={() => setActiveLink(link.href)}
                     className={`relative px-4 py-1.5 rounded-full transition-colors duration-200 z-10 ${
                       isDark
                         ? isActive
@@ -192,7 +170,7 @@ export function Navbar() {
                         : "text-[#050409]/80 hover:text-[#050409]"
                     }`}
                   >
-                    {/* Sliding pill highlight for active link */}
+                    {/* Sliding pill highlight for active route */}
                     {isActive && (
                       <motion.span
                         layoutId="activeNavPillHighlight"
@@ -210,7 +188,7 @@ export function Navbar() {
                       />
                     )}
                     <span>{link.label}</span>
-                  </a>
+                  </Link>
                 );
               })}
             </div>
@@ -241,7 +219,7 @@ export function Navbar() {
               {navigation.ctaSecondary.label}
             </a>
 
-            <a
+            <Link
               href={navigation.ctaPrimary.href}
               className={`text-xs font-bold uppercase tracking-[0.14em] px-6 py-2.5 rounded-full transition-all duration-200 shadow-sm hover:shadow active:scale-95 ${
                 isDark
@@ -250,7 +228,7 @@ export function Navbar() {
               }`}
             >
               {navigation.ctaPrimary.label}
-            </a>
+            </Link>
           </motion.div>
 
           {/* Mobile Menu Toggle Button */}
@@ -319,15 +297,14 @@ export function Navbar() {
               }`}
             >
               {navigation.links.map((link) => {
-                const isActive = activeLink === link.href.replace(/^\//, "");
+                const isActive =
+                  pathname === link.href ||
+                  (link.href !== "/" && pathname.startsWith(`${link.href}/`));
                 return (
-                  <a
+                  <Link
                     key={link.label}
                     href={link.href}
-                    onClick={() => {
-                      setActiveLink(link.href);
-                      setMobileMenuOpen(false);
-                    }}
+                    onClick={() => setMobileMenuOpen(false)}
                     className={`text-sm font-semibold tracking-wider uppercase py-2 px-3 rounded-xl transition-colors ${
                       isDark
                         ? isActive
@@ -339,7 +316,7 @@ export function Navbar() {
                     }`}
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 );
               })}
             </div>
@@ -358,7 +335,7 @@ export function Navbar() {
               >
                 {navigation.ctaSecondary.label}
               </a>
-              <a
+              <Link
                 href={navigation.ctaPrimary.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`text-center text-xs font-bold uppercase tracking-wider py-2.5 rounded-full transition-colors shadow-sm ${
@@ -368,7 +345,7 @@ export function Navbar() {
                 }`}
               >
                 {navigation.ctaPrimary.label}
-              </a>
+              </Link>
             </div>
           </div>
         )}

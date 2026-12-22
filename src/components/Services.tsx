@@ -144,7 +144,7 @@ export function Services() {
                   </div>
 
                   <Link
-                    href="#work"
+                    href="/work"
                     className="inline-flex items-center gap-2 text-sm font-bold text-[#1F4633] hover:text-[#050409] transition-colors group/link select-none"
                   >
                     <span>{featured.linkText || "See how it works"}</span>

@@ -411,16 +411,24 @@ export function CaseStudyModal({
         @keyframes flipExpand {
           0% {
             opacity: 0;
-            transform: scale(0.96) translateY(10px);
+            transform: scale(0.72) rotateY(-88deg);
+          }
+          50% {
+            opacity: 0.92;
           }
           100% {
             opacity: 1;
-            transform: scale(1) translateY(0);
+            transform: scale(1) rotateY(0deg);
           }
         }
 
         .animate-flip-expand {
-          animation: flipExpand 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation: flipExpand 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          transform-style: preserve-3d;
+          -webkit-transform-style: preserve-3d;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+          will-change: transform, opacity;
         }
 
         @media (prefers-reduced-motion: reduce) {

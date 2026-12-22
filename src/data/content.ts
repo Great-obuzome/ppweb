@@ -223,14 +223,14 @@ export const siteContent: PortfolioContent = {
 
   navigation: {
     links: [
-      { label: "Work", href: "/#work" },
-      { label: "Services", href: "/#services" },
-      { label: "Process", href: "/#process" },
-      { label: "About", href: "/#about" },
-      { label: "Contact", href: "/#contact" },
+      { label: "Work", href: "/work" },
+      { label: "Services", href: "/services" },
+      { label: "Demo", href: "/demo" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
     ],
     ctaSecondary: { label: "Book a call", href: "https://calendly.com/upbynature/discovery-call" },
-    ctaPrimary: { label: "Work with me", href: "/#contact" },
+    ctaPrimary: { label: "Work with me", href: "/contact" },
   },
 
   hero: {
@@ -240,7 +240,7 @@ export const siteContent: PortfolioContent = {
     },
     subline: "AI automation & GTM engineer. Clay, n8n, Claude, Apollo and HubSpot systems for logistics, freight and B2B teams.",
     ctaPrimary: { label: "Book a free discovery call", href: "https://calendly.com/upbynature/discovery-call" },
-    ctaSecondary: { label: "See my work", href: "#work" },
+    ctaSecondary: { label: "See my work", href: "/work" },
     builtWithLabel: "Built with",
     worksWithLabel: "Works with",
     worksWithSuffix: "+100 more integrations",
@@ -492,7 +492,7 @@ export const siteContent: PortfolioContent = {
         description:
           "Multi-provider waterfall workflows that consolidate verified contact details, intent signals, and deep account research into one unified record.",
         linkText: "See how it works",
-        linkUrl: "#work",
+        linkUrl: "/work",
         capabilities: [
           {
             title: "Waterfall enrichment",
@@ -528,7 +528,7 @@ export const siteContent: PortfolioContent = {
         description:
           "Targeted TAM curation using executive job movements, hiring intent, and technographic triggers to identify active in-market buyers.",
         linkText: "Learn more",
-        linkUrl: "#contact",
+        linkUrl: "/contact",
         tools: ["linkedin-sales-nav", "apollo", "google-sheets", "metabase"],
       },
       {
@@ -538,7 +538,7 @@ export const siteContent: PortfolioContent = {
         description:
           "Dedicated secondary domain setups with mailbox rotation, warmup schedules, and strict technical authentication to protect your primary domain.",
         linkText: "Learn more",
-        linkUrl: "#contact",
+        linkUrl: "/contact",
         tools: ["instantly", "smartlead", "hubspot", "zapier"],
       },
       {
@@ -548,7 +548,7 @@ export const siteContent: PortfolioContent = {
         description:
           "Custom webhook orchestration connecting marketing and CRM databases with AI agents that classify sentiment and route qualified leads.",
         linkText: "Learn more",
-        linkUrl: "#contact",
+        linkUrl: "/contact",
         tools: ["n8n", "claude", "make", "slack"],
       },
     ],
