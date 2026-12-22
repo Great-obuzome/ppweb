@@ -87,10 +87,12 @@ export function Hero() {
   const [connectors, setConnectors] = useState<ConnectorLines | null>(null);
 
   // Refs for smooth 60fps imperative DOM updates during the choreographed timeline
+  const roleRef = useRef<HTMLParagraphElement>(null);
   const line1Ref = useRef<HTMLSpanElement>(null);
   const line2Ref = useRef<HTMLSpanElement>(null);
   const ellipseRef = useRef<SVGEllipseElement>(null);
   const subBlockRef = useRef<HTMLDivElement>(null);
+  const mobileSubBlockRef = useRef<HTMLDivElement>(null);
   const bottomDesktopRef = useRef<HTMLDivElement>(null);
   const bottomMobileRef = useRef<HTMLDivElement>(null);
   const connectorSvgRef = useRef<SVGSVGElement>(null);
@@ -123,15 +125,15 @@ export function Hero() {
     setIsMobile(mobile);
 
     if (mobile) {
-      const tileSize = vw < 390 ? 36 : 40;
-      const rx = Math.min(vw * 0.44, 195);
-      const ry = Math.min(vw * 0.42, 186);
+      const tileSize = vw < 390 ? 34 : 38;
+      const rx = Math.min(vw * 0.43, 188);
+      const ry = Math.min(vw * 0.37, 152);
       setDims({
         rx,
         ry,
         tileSize,
-        gapOffset: 46,
-        rowWidth: Math.min(vw - 56, 260),
+        gapOffset: 42,
+        rowWidth: Math.min(vw - 60, 250),
       });
     } else {
       // Available vertical height inside viewport below navbar (~74px)
@@ -139,18 +141,18 @@ export function Hero() {
       const tileSize = vw >= 1440 ? 50 : vw >= 1200 ? 46 : 42;
       const tileHalf = tileSize / 2;
 
-      // Reserve vertical space for the bottom cards (~136px) + top/bottom padding (~44px)
+      // Reserve vertical space for bottom cards while keeping generous clearance above role line
       // so the entire ellipse + bottom cards fit cleanly on 1366x768 with zero clipping
-      const bottomBandReserve = vh <= 800 ? 156 : 148;
-      const maxRy = Math.max(176, Math.min(248, (availH - bottomBandReserve) / 2 - tileHalf));
-      const maxRx = Math.max(340, Math.min(520, vw * 0.39));
+      const bottomBandReserve = vh <= 800 ? 168 : 156;
+      const maxRy = Math.max(182, Math.min(252, (availH - bottomBandReserve) / 2 - tileHalf));
+      const maxRx = Math.max(360, Math.min(540, vw * 0.4));
 
       // Keep wide graceful ellipse proportion while respecting available width
       const ry = Math.round(maxRy);
-      const rx = Math.round(Math.min(maxRx, ry * 2.2));
+      const rx = Math.round(Math.min(maxRx, ry * 2.15));
 
       // Fit all 16 cards in a neat horizontal row during the opening gap
-      const rowWidth = Math.round(Math.min(vw - 120, Math.max(660, rx * 1.62)));
+      const rowWidth = Math.round(Math.min(vw - 120, Math.max(660, rx * 1.6)));
 
       setDims({
         rx,
@@ -244,13 +246,19 @@ export function Hero() {
     const count = activeCountRef.current;
 
     // 1. Headline split (0.56–1.12s) and close-up (1.82–2.66s) — ~30% faster
-    // Shift whole headline gently upward as subheadline reveals (after 2.45s) so copy block stays centered
+    // Role line fades in with the headline at the start and moves with line 1 so they never collide.
+    // On desktop, shift copy slightly upward as subheadline reveals; on mobile, subheadline sits below the ring so headline stays dead-center.
+    const roleFadeT = easeOutCubic(clamp01(elapsed / 0.45));
     const openT = easeInOutCubic(clamp01((elapsed - 0.56) / 0.56));
     const closeT = easeInOutCubic(clamp01((elapsed - 1.82) / 0.84));
     const gap = gapOffset * (openT - closeT);
     const settleLiftT = easeInOutCubic(clamp01((elapsed - 2.31) / 0.42));
-    const settleShift = (mobile ? -36 : -40) * settleLiftT;
+    const settleShift = mobile ? 0 : -28 * settleLiftT;
 
+    if (roleRef.current) {
+      roleRef.current.style.opacity = String(roleFadeT);
+      roleRef.current.style.transform = `translate3d(0, ${-gap + settleShift}px, 0)`;
+    }
     if (line1Ref.current) {
       line1Ref.current.style.transform = `translate3d(0, ${-gap + settleShift}px, 0)`;
     }
@@ -318,6 +326,11 @@ export function Hero() {
       subBlockRef.current.style.opacity = String(revealT);
       subBlockRef.current.style.transform = `translate3d(-50%, ${(1 - revealT) * 10}px, 0)`;
       subBlockRef.current.style.pointerEvents = revealT > 0.2 ? "auto" : "none";
+    }
+    if (mobileSubBlockRef.current) {
+      mobileSubBlockRef.current.style.opacity = String(revealT);
+      mobileSubBlockRef.current.style.transform = revealTransform;
+      mobileSubBlockRef.current.style.pointerEvents = revealT > 0.2 ? "auto" : "none";
     }
     if (bottomDesktopRef.current) {
       bottomDesktopRef.current.style.opacity = String(revealT);
@@ -391,7 +404,7 @@ export function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full min-h-[calc(100svh-74px)] md:h-[calc(100svh-74px)] md:min-h-[600px] md:max-h-[960px] flex flex-col justify-between items-center bg-[#F7F1DB] text-[#050409] overflow-x-clip px-5 sm:px-8 pt-4 pb-6 md:pb-5"
+      className="relative w-full min-h-[calc(100svh-74px)] md:h-[calc(100svh-74px)] md:min-h-[600px] md:max-h-[960px] flex flex-col justify-between items-center bg-[#F7F1DB] text-[#050409] overflow-x-clip px-5 sm:px-8 pt-3 pb-6 md:pb-4"
     >
       {/* Subtle thin connector lines from bottom cards to ellipse ring (Desktop only) */}
       {connectors && (
@@ -428,8 +441,8 @@ export function Hero() {
         </svg>
       )}
 
-      {/* Center Stage: Ellipse Tool Ring + Centered Headline/Subheadline/Link */}
-      <div className="relative flex-1 w-full max-w-[1380px] flex items-center justify-center z-10 min-h-[420px] md:min-h-0 md:-mt-1">
+      {/* Center Stage: Ellipse Tool Ring + Centered Role Line / Headline / Subheadline */}
+      <div className="relative flex-1 w-full max-w-[1380px] flex flex-col items-center justify-center z-10 md:-mt-1">
         <div
           ref={ringAnchorRef}
           className="relative flex items-center justify-center"
@@ -481,13 +494,29 @@ export function Hero() {
 
           {/* Centered Copy Block inside the Ellipse */}
           <div className="relative z-10 flex flex-col items-center text-center px-3">
-            {/* Two-line Headline (Inter Tight 600, -0.035em tracking) — anchored at dead center */}
+            {/* Role line — fades in with headline at animation start, moves with line 1 */}
+            <p
+              ref={roleRef}
+              className="font-bold uppercase text-[#1F4633] tracking-[0.14em] leading-[1.2] mb-2.5 md:mb-3 text-[15px] min-[390px]:text-[16px] md:text-[20px] will-change-transform"
+              style={{
+                fontWeight: 700,
+                opacity: shouldReduceMotion ? 1 : 0,
+              }}
+            >
+              <span className="hidden md:inline whitespace-nowrap">
+                GREAT OBUZOME · GTM ENGINEER
+              </span>
+              <span className="block md:hidden">GREAT OBUZOME</span>
+              <span className="block md:hidden">GTM ENGINEER</span>
+            </p>
+
+            {/* Two-line Headline (Inter Tight 600, -0.035em tracking) */}
             <h1
               className="font-semibold tracking-[-0.035em] leading-[1.04] text-center"
               style={{
                 fontWeight: 600,
                 fontSize: isMobile
-                  ? "clamp(23px, 6.6vw, 30px)"
+                  ? "clamp(22px, 6.2vw, 29px)"
                   : "clamp(36px, 3.85vw, 56px)",
               }}
             >
@@ -505,28 +534,56 @@ export function Hero() {
               </span>
             </h1>
 
-            {/* Subheadline & Single Text Link — positioned below headline so gap stays centered */}
+            {/* Desktop Subheadline & Single Text Link (unchanged) */}
             <div
               ref={subBlockRef}
-              className="absolute left-1/2 flex flex-col items-center w-[250px] md:w-[440px]"
+              className="hidden md:flex absolute left-1/2 flex-col items-center w-[440px]"
               style={{
-                top: isMobile ? "calc(100% - 22px)" : "calc(100% - 24px)",
+                top: "calc(100% - 14px)",
                 transform: "translate3d(-50%, 0, 0)",
                 opacity: shouldReduceMotion ? 1 : 0,
               }}
             >
-              <p className="text-[13px] sm:text-[14px] md:text-[15.5px] font-normal leading-[1.52] text-[#050409]/72 text-center">
+              <p className="text-[15.5px] font-normal leading-[1.52] text-[#050409]/72 text-center">
                 {hero.subline}
               </p>
 
               <Link
                 href={hero.ctaSecondary.href}
-                className="group inline-flex items-center gap-1.5 mt-3.5 md:mt-4 text-[13.5px] md:text-[14.5px] font-medium text-[#1F4633] hover:text-[#050409] underline underline-offset-[5px] decoration-[#1F4633]/35 hover:decoration-[#050409] transition-colors"
+                className="group inline-flex items-center gap-1.5 mt-4 text-[14.5px] font-medium text-[#1F4633] hover:text-[#050409] underline underline-offset-[5px] decoration-[#1F4633]/35 hover:decoration-[#050409] transition-colors"
               >
                 <span>{hero.ctaSecondary.label}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </div>
+          </div>
+        </div>
+
+        {/* Mobile Subheadline + "About me" pill button + "See my work" link (visible above fold) */}
+        <div
+          ref={mobileSubBlockRef}
+          className="flex md:hidden flex-col items-center text-center w-full max-w-[336px] mt-4 px-2"
+          style={{ opacity: shouldReduceMotion ? 1 : 0 }}
+        >
+          <p className="text-[13.5px] font-normal leading-[1.5] text-[#050409]/75 text-center">
+            {hero.subline}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 mt-4">
+            <Link
+              href="/about"
+              className="inline-flex items-center justify-center min-h-[42px] px-6 rounded-full bg-[#1F4633] hover:bg-[#153324] text-[#F7F1DB] text-[14px] font-medium whitespace-nowrap shadow-sm transition-colors active:scale-95"
+            >
+              About me
+            </Link>
+
+            <Link
+              href={hero.ctaSecondary.href}
+              className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1F4633] hover:text-[#050409] underline underline-offset-[5px] decoration-[#1F4633]/35 hover:decoration-[#050409] whitespace-nowrap transition-colors"
+            >
+              <span>{hero.ctaSecondary.label}</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>
@@ -546,7 +603,7 @@ export function Hero() {
       {/* Mobile Bottom Cards (stacked cleanly below the smaller ring) */}
       <div
         ref={bottomMobileRef}
-        className="flex md:hidden flex-col items-center gap-3 w-full max-w-[380px] mt-1 z-20"
+        className="flex md:hidden flex-col items-center gap-3 w-full max-w-[380px] mt-5 z-20"
         style={{ opacity: shouldReduceMotion ? 1 : 0 }}
       >
         <div className="flex flex-col items-center" aria-hidden="true">
