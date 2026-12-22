@@ -86,7 +86,7 @@ export function DraggableRingTile({
       {/* Counter-rotation keeps logos upright */}
       <div
         style={{
-          animationName: rotationReady ? "orbitCounterRotate" : "none",
+          animationName: rotationReady && !shouldReduceMotion ? "orbitCounterRotate" : "none",
           animationDuration: "90s",
           animationTimingFunction: "linear",
           animationIterationCount: "infinite",
@@ -110,7 +110,11 @@ export function DraggableRingTile({
           <div
             className="group relative"
             style={{
-              animation: `toolFloat 4s ease-in-out infinite ${index * 0.25}s`,
+              animationName: shouldReduceMotion ? "none" : "toolFloat",
+              animationDuration: "4s",
+              animationTimingFunction: "ease-in-out",
+              animationIterationCount: "infinite",
+              animationDelay: `${index * 0.25}s`,
               animationPlayState: isDragging ? "paused" : "running",
             }}
           >

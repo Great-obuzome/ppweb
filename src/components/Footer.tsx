@@ -8,7 +8,7 @@ export function Footer() {
   const { brand, navigation } = siteContent;
 
   return (
-    <footer className="w-full bg-[#050409] text-[#F7F1DB] py-14 px-6 border-t border-[#F7F1DB]/10">
+    <footer data-nav-theme="dark" className="w-full bg-[#050409] text-[#F7F1DB] py-14 px-6 border-t border-[#F7F1DB]/10">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
         {/* Brand Lockup [Icon] [UPBYNATURE] & Tagline */}
         <div className="flex flex-col items-center md:items-start text-center md:text-left">
@@ -36,13 +36,13 @@ export function Footer() {
               {brand.name}
             </span>
           </Link>
-          <span className="text-xs text-[#F7F1DB]/50 mt-1.5 font-medium">
+          <span className="text-xs text-[#F7F1DB]/65 mt-1.5 font-medium">
             {brand.tagline} • Built by {brand.creator}
           </span>
         </div>
 
         {/* Navigation Links */}
-        <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#F7F1DB]/70">
+        <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#F7F1DB]/75">
           {navigation.links.map((link) => (
             <a
               key={link.label}
@@ -52,6 +52,9 @@ export function Footer() {
               {link.label}
             </a>
           ))}
+          <Link href="/resume" className="hover:text-white transition-colors">
+            Resume
+          </Link>
         </div>
 
         {/* Social Links (LinkedIn, X, Fiverr) */}
@@ -84,7 +87,7 @@ export function Footer() {
       </div>
 
       {/* Bottom copyright line */}
-      <div className="max-w-6xl mx-auto mt-12 pt-6 border-t border-[#F7F1DB]/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#F7F1DB]/40 font-mono">
+      <div className="max-w-6xl mx-auto mt-12 pt-6 border-t border-[#F7F1DB]/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#F7F1DB]/65 font-mono">
         <div>
           © 2026 {brand.name}. All rights reserved.
         </div>

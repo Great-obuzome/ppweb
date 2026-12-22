@@ -4,7 +4,8 @@ import React from "react";
 import Image from "next/image";
 import { ProjectItem } from "@/data/projects";
 import { ToolIcon } from "./ToolIcon";
-import { ArrowUpRight, Workflow } from "lucide-react";
+import { ProjectSchematic } from "./ProjectSchematic";
+import { ArrowUpRight } from "lucide-react";
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -46,27 +47,8 @@ export function ProjectCard({ project, onOpenModal, isOpening }: ProjectCardProp
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none"
             />
           ) : (
-            /* Styled placeholder: Dark panel with faint workflow-node illustration and label */
-            <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center relative overflow-hidden bg-gradient-to-b from-[#131022] to-[#050409]">
-              {/* Subtle background nodes illustration */}
-              <div className="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
-                <svg className="w-full h-full" viewBox="0 0 200 120" fill="none">
-                  <circle cx="40" cy="60" r="12" stroke="#1F4633" strokeWidth="2" strokeDasharray="3 3" />
-                  <circle cx="100" cy="40" r="14" stroke="#F7F1DB" strokeWidth="2" />
-                  <circle cx="160" cy="70" r="12" stroke="#1F4633" strokeWidth="2" strokeDasharray="3 3" />
-                  <path d="M52 60 Q 75 40, 86 40 M 114 40 Q 135 60, 148 70" stroke="#1F4633" strokeWidth="1.5" />
-                </svg>
-              </div>
-
-              <div className="relative z-10 flex flex-col items-center gap-1.5">
-                <div className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-[#F7F1DB]/50">
-                  <Workflow className="w-4 h-4 text-[#1F4633]" />
-                </div>
-                <span className="text-[11px] font-medium tracking-wide text-[#F7F1DB]/40 font-mono">
-                  Thumbnail coming soon
-                </span>
-              </div>
-            </div>
+            /* Category-specific branded SVG architecture schematic */
+            <ProjectSchematic category={project.category} steps={project.steps} compact />
           )}
 
           {/* Bottom gradient so thumbnail blends seamlessly into dark card */}

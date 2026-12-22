@@ -26,10 +26,10 @@ export function WorkflowCanvas() {
       id: "node-1",
       label: "Trigger: Inbound / ICP Signal",
       type: "Webhook Trigger",
-      x: 7,
+      x: 10,
       y: 18,
       icon: <Play className="w-3.5 h-3.5 text-[#1F4633]" />,
-      statusColor: "#10B981",
+      statusColor: "#1F4633",
       driftDelay: 0,
     },
     {
@@ -38,8 +38,8 @@ export function WorkflowCanvas() {
       type: "Clay Waterfall",
       x: 10,
       y: 78,
-      icon: <Database className="w-3.5 h-3.5 text-[#4F46E5]" />,
-      statusColor: "#3B82F6",
+      icon: <Database className="w-3.5 h-3.5 text-[#1F4633]" />,
+      statusColor: "#1F4633",
       driftDelay: 1.2,
     },
     {
@@ -49,7 +49,7 @@ export function WorkflowCanvas() {
       x: 6,
       y: 48,
       icon: <Filter className="w-3.5 h-3.5 text-[#050409]" />,
-      statusColor: "#10B981",
+      statusColor: "#1F4633",
       driftDelay: 2.1,
     },
     {
@@ -58,8 +58,8 @@ export function WorkflowCanvas() {
       type: "Intent Scoring",
       x: 91,
       y: 18,
-      icon: <UserCheck className="w-3.5 h-3.5 text-[#D97757]" />,
-      statusColor: "#10B981",
+      icon: <UserCheck className="w-3.5 h-3.5 text-[#1F4633]" />,
+      statusColor: "#1F4633",
       driftDelay: 0.8,
     },
     {
@@ -68,8 +68,8 @@ export function WorkflowCanvas() {
       type: "Claude Agent",
       x: 92,
       y: 50,
-      icon: <Sparkles className="w-3.5 h-3.5 text-[#D97757]" />,
-      statusColor: "#F59E0B",
+      icon: <Sparkles className="w-3.5 h-3.5 text-[#1F4633]" />,
+      statusColor: "#1F4633",
       driftDelay: 1.6,
     },
     {
@@ -78,8 +78,8 @@ export function WorkflowCanvas() {
       type: "Smartlead / Instantly",
       x: 88,
       y: 80,
-      icon: <Send className="w-3.5 h-3.5 text-[#3B82F6]" />,
-      statusColor: "#10B981",
+      icon: <Send className="w-3.5 h-3.5 text-[#1F4633]" />,
+      statusColor: "#1F4633",
       driftDelay: 2.8,
     },
   ];
@@ -219,7 +219,7 @@ export function WorkflowCanvas() {
           .animate-flow-dot {
             animation: none !important;
           }
-          div[style*="animation: nodeDrift"] {
+          div[style*="nodeDrift"] {
             animation: none !important;
           }
         }

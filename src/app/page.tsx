@@ -1,14 +1,12 @@
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { WorkingWith } from "@/components/WorkingWith";
-import { Services } from "@/components/Services";
-import { Replay } from "@/components/Replay";
-import { HowIWork } from "@/components/HowIWork";
-import { TryItDemo } from "@/components/TryItDemo";
 import { SelectedWork } from "@/components/SelectedWork";
+import { Services } from "@/components/Services";
+import { InteractiveDemo } from "@/components/InteractiveDemo";
+import { HowIWork } from "@/components/HowIWork";
 import { About } from "@/components/About";
 import { Testimonials } from "@/components/Testimonials";
-import { FinalCta } from "@/components/FinalCta";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
 
@@ -19,41 +17,35 @@ export default function Home() {
       <Navbar />
 
       <main className="flex-1">
-        {/* 1. Hero (with floating live card and draggable ring) */}
+        {/* 1. Hero (crisp first paint + draggable ring) */}
         <Hero />
 
-        {/* 2. Find me on (client / platform strip) */}
+        {/* 2. Platform strip */}
         <WorkingWith />
 
-        {/* 3. Services (the 4 bento cards) */}
-        <Services />
-
-        {/* 4. Replay (timeline of a run) */}
-        <Replay />
-
-        {/* 5. Process (the 4 steps) */}
-        <HowIWork />
-
-        {/* 6. "Try it" demo (live input + table) */}
-        <TryItDemo />
-
-        {/* 7. Selected Work (featured card + 6-card grid) */}
+        {/* 3. Selected Work (proof first) */}
         <SelectedWork />
 
-        {/* 8. About */}
+        {/* 4. Services (the 4 bento cards) */}
+        <Services />
+
+        {/* 5. Interactive Demo (tabbed: Watch it run + Try waterfall) */}
+        <InteractiveDemo />
+
+        {/* 6. Process (the 4 steps) */}
+        <HowIWork />
+
+        {/* 7. About */}
         <About />
 
-        {/* 9. Testimonials */}
+        {/* 8. Testimonials (auto-hidden until real reviews exist) */}
         <Testimonials />
 
-        {/* 10. Final CTA */}
-        <FinalCta />
-
-        {/* 11. Contact */}
+        {/* 9. Unified CTA + Contact */}
         <ContactSection />
       </main>
 
-      {/* 12. Footer */}
+      {/* 10. Footer */}
       <Footer />
     </div>
   );

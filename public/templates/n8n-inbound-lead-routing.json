@@ -1,0 +1,120 @@
+{
+  "name": "GTM Inbound Lead Enrichment & Slack Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "Inbound Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst body = input.body || input;\nconst email = String(body.email || '').trim().toLowerCase();\nconst domain = email.includes('@') ? email.split('@')[1] : '';\nconst isPersonal = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com'].includes(domain);\n\nreturn [{\n  json: {\n    name: String(body.name || '').trim(),\n    email,\n    domain,\n    company: String(body.company || domain).trim(),\n    isWorkEmail: Boolean(domain && !isPersonal),\n    idempotencyKey: `${domain}:${email}`,\n    receivedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-normalize",
+      "name": "Normalize & Guard Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.isWorkEmail }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-if-work",
+      "name": "Work Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.example.com/v1/enrich",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.ENRICHMENT_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domain\": \"{{ $json.domain }}\",\n  \"email\": \"{{ $json.email }}\"\n}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "node-enrich",
+      "name": "Waterfall Enrich API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nlet score = 0;\nif (data.employeeCount >= 20 && data.employeeCount <= 500) score += 35;\nif ((data.industry || '').toLowerCase().includes('saas')) score += 30;\nif (data.hiringSales === true) score += 20;\nif (data.fundingStage) score += 15;\n\nconst tier = score >= 75 ? 'A' : score >= 50 ? 'B' : 'C';\nreturn [{ json: { ...data, icpScore: score, tier } }];"
+      },
+      "id": "node-score",
+      "name": "Score ICP Fit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 220]
+    },
+    {
+      "parameters": {
+        "channel": "#inbound-leads",
+        "text": "=New Tier {{ $json.tier }} Lead ({{ $json.icpScore }}/100)\nCompany: {{ $json.company }} ({{ $json.domain }})\nContact: {{ $json.name }} <{{ $json.email }}>"
+      },
+      "id": "node-slack",
+      "name": "Post Slack Battlecard",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1460, 220]
+    }
+  ],
+  "connections": {
+    "Inbound Form Webhook": {
+      "main": [[{ "node": "Normalize & Guard Key", "type": "main", "index": 0 }]]
+    },
+    "Normalize & Guard Key": {
+      "main": [[{ "node": "Work Email?", "type": "main", "index": 0 }]]
+    },
+    "Work Email?": {
+      "main": [
+        [{ "node": "Waterfall Enrich API", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Waterfall Enrich API": {
+      "main": [[{ "node": "Score ICP Fit", "type": "main", "index": 0 }]]
+    },
+    "Score ICP Fit": {
+      "main": [[{ "node": "Post Slack Battlecard", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateBy": "UPBYNATURE (https://upbynature.com)",
+    "notes": "Replace https://api.example.com/v1/enrich and Slack credentials before activating."
+  }
+}

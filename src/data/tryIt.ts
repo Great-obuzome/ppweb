@@ -17,67 +17,93 @@ export interface EnrichedRow {
   waterfallLog: string;
 }
 
+const SAMPLE_PROFILES = [
+  {
+    industry: "B2B SaaS / RevOps",
+    headcount: "80-150 employees",
+    funding: "Series A ($12M)",
+    stacks: [
+      ["HubSpot", "Clay", "Slack"],
+      ["Salesforce", "Apollo.io", "Instantly"],
+      ["Linear", "Notion", "Stripe"],
+    ],
+    people: [
+      { name: "Sample Contact 1", title: "VP of Sales", avatar: "S1", handle: "contact1" },
+      { name: "Sample Contact 2", title: "Head of Growth", avatar: "S2", handle: "contact2" },
+      { name: "Sample Contact 3", title: "Founder & CEO", avatar: "S3", handle: "contact3" },
+    ],
+  },
+  {
+    industry: "Developer Tools",
+    headcount: "50-120 employees",
+    funding: "Seed ($6M)",
+    stacks: [
+      ["HubSpot", "Segment", "Slack"],
+      ["Apollo.io", "Smartlead", "n8n"],
+      ["GitHub", "PostHog", "Stripe"],
+    ],
+    people: [
+      { name: "Sample Contact A", title: "Head of Revenue", avatar: "SA", handle: "revenue" },
+      { name: "Sample Contact B", title: "Growth Lead", avatar: "SB", handle: "growth" },
+      { name: "Sample Contact C", title: "Co-founder", avatar: "SC", handle: "founder" },
+    ],
+  },
+  {
+    industry: "B2B Logistics Tech",
+    headcount: "200-350 employees",
+    funding: "Series B ($34M)",
+    stacks: [
+      ["Salesforce", "Clay", "Gong"],
+      ["HubSpot", "Smartlead", "Make"],
+      ["Snowflake", "Metabase", "Slack"],
+    ],
+    people: [
+      { name: "Demo Lead 01", title: "Director of Sales", avatar: "D1", handle: "sales" },
+      { name: "Demo Lead 02", title: "RevOps Manager", avatar: "D2", handle: "revops" },
+      { name: "Demo Lead 03", title: "VP Marketing", avatar: "D3", handle: "marketing" },
+    ],
+  },
+];
+
+function hashString(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
 export function generateSampleEnrichment(rawName: string): EnrichedRow[] {
   const company = rawName.trim() || "Acme Corp";
   const slug = company.toLowerCase().replace(/[^a-z0-9]/g, "") || "sample";
   const domain = `${slug}.example.com`;
+  const profile = SAMPLE_PROFILES[hashString(slug) % SAMPLE_PROFILES.length];
 
-  return [
-    {
-      id: "row-1",
-      company,
-      website: domain,
-      industry: "B2B SaaS / FinTech",
-      headcount: "150-250 employees",
-      decisionMaker: {
-        name: "Alex Mercer",
-        title: "VP of Sales",
-        avatar: "AM",
-      },
-      workEmail: `a.mercer@${domain}`,
-      emailStatus: "verified",
-      emailConfidence: "99% Deliverable",
-      techStack: ["HubSpot", "Apollo.io", "Salesforce"],
-      funding: "Series B ($28M)",
-      waterfallLog: "Provider 1: not found, Provider 2: found (Clay Waterfall)",
-    },
-    {
-      id: "row-2",
-      company,
-      website: domain,
-      industry: "B2B SaaS / FinTech",
-      headcount: "150-250 employees",
-      decisionMaker: {
-        name: "Taylor Vance",
-        title: "Head of Growth",
-        avatar: "TV",
-      },
-      workEmail: `t.vance@${domain}`,
-      emailStatus: "verified",
-      emailConfidence: "98% Deliverable",
-      techStack: ["Clay", "Instantly", "Smartlead"],
-      funding: "Series B ($28M)",
-      waterfallLog: "Provider 1: found (Apollo Waterfall)",
-    },
-    {
-      id: "row-3",
-      company,
-      website: domain,
-      industry: "B2B SaaS / FinTech",
-      headcount: "150-250 employees",
-      decisionMaker: {
-        name: "Sam Rivera",
-        title: "Founder & CEO",
-        avatar: "SR",
-      },
-      workEmail: `sam@${domain}`,
-      emailStatus: "verified",
-      emailConfidence: "Direct Mobile + Email",
-      techStack: ["Slack", "Google Workspace", "Stripe"],
-      funding: "Series B ($28M)",
-      waterfallLog: "Provider 1: not found, Provider 2: found (Dropcontact)",
-    },
+  const confidenceLabels = ["Verified (sample)", "Verified (sample)", "Direct + email (sample)"];
+  const logs = [
+    "Provider 1: not found, Provider 2: found (Clay Waterfall)",
+    "Provider 1: found (Apollo Waterfall)",
+    "Provider 1: not found, Provider 2: found (Dropcontact)",
   ];
+
+  return profile.people.map((person, index) => ({
+    id: `row-${index + 1}`,
+    company,
+    website: domain,
+    industry: profile.industry,
+    headcount: profile.headcount,
+    decisionMaker: {
+      name: person.name,
+      title: person.title,
+      avatar: person.avatar,
+    },
+    workEmail: `${person.handle}@${domain}`,
+    emailStatus: "verified",
+    emailConfidence: confidenceLabels[index],
+    techStack: profile.stacks[index],
+    funding: profile.funding,
+    waterfallLog: logs[index],
+  }));
 }
 
 export const tryItContent = {

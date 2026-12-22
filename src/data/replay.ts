@@ -199,7 +199,7 @@ export const replayData: ReplayData = {
     },
     {
       stageTitle: "AI Opener Drafted",
-      badge: "Claude 3.7 Sonnet Agent",
+      badge: "Claude Sonnet Agent",
       company: {
         name: "Apex Dynamics",
         domain: "apexdynamics.io",
@@ -274,7 +274,7 @@ export const replayData: ReplayData = {
         phoneStatus: "verified",
       },
       booking: {
-        time: "Thursday, Nov 27 · 2:30 PM EST",
+        time: "Thursday · 2:30 PM EST",
         format: "30-Min Strategy Call (Google Meet)",
         crmDeal: "Apex Dynamics - Outbound Infrastructure",
         dealValue: "$48,000 ARR Pipeline",

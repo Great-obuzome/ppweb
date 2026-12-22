@@ -36,6 +36,8 @@ export default function FeaturedWorkPage() {
 
   const isLocalMp4 = videoUrl?.endsWith(".mp4");
 
+  const isEmpty = !title && !thumbnail;
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F1DB] text-[#050409]">
       <Navbar />
@@ -45,12 +47,30 @@ export default function FeaturedWorkPage() {
         <div className="mb-8">
           <Link
             href="/#work"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#050409]/60 hover:text-[#1F4633] transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#050409]/70 hover:text-[#1F4633] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Selected Work</span>
           </Link>
         </div>
+
+        {isEmpty ? (
+          <div className="bg-white/80 rounded-2xl p-10 sm:p-14 border border-[#1F4633]/15 shadow-sm text-center space-y-4">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#050409]">
+              Featured case study coming soon
+            </h1>
+            <p className="text-sm sm:text-base text-[#050409]/70 max-w-lg mx-auto">
+              A full walkthrough with sanitized architecture diagrams and verified results will be published here shortly.
+            </p>
+            <Link
+              href="/work"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#050409] hover:bg-[#1F4633] text-[#F7F1DB] text-xs font-bold uppercase tracking-wider transition-colors"
+            >
+              <span>Browse all projects</span>
+            </Link>
+          </div>
+        ) : (
+        <>
 
         {/* Page Header */}
         <header className="mb-10 space-y-4">
@@ -120,10 +140,7 @@ export default function FeaturedWorkPage() {
                 />
               )}
             </div>
-            <div className="p-3 bg-[#0a110d] flex items-center justify-between text-xs text-[#F7F1DB]/60 border-t border-white/10">
-              <span className="font-mono text-[11px]">
-                // Blur client names, emails and data in the recording.
-              </span>
+            <div className="p-3 bg-[#0a110d] flex items-center justify-end text-xs text-[#F7F1DB]/75 border-t border-white/10">
               <span className="font-semibold text-[#8DBF9F]">
                 Walkthrough Video
               </span>
@@ -258,6 +275,8 @@ export default function FeaturedWorkPage() {
             <span>Book a discovery call</span>
           </a>
         </div>
+        </>
+        )}
       </main>
 
       <FinalCtaAndFooter />

@@ -3,6 +3,11 @@ export interface ProjectResult {
   label: string;
 }
 
+export interface ProjectTradeoff {
+  label: string;
+  detail: string;
+}
+
 export interface ProjectItem {
   slug: string;
   title: string;
@@ -15,6 +20,9 @@ export interface ProjectItem {
   problem: string;
   solution: string[]; // 3-5 bullets with check icons
   steps: string[]; // 4-5 workflow nodes for horizontal diagram
+  tradeoffs?: ProjectTradeoff[]; // engineering reasoning, constraints & failure handling
+  templateUrl?: string; // optional downloadable template in /public/templates/
+  templateLabel?: string;
   results?: ProjectResult[]; // optional metrics (empty on sample projects so Result block stays hidden)
 }
 
@@ -38,6 +46,16 @@ export const projects: ProjectItem[] = [
       "Synced enriched records directly into weekly outbound cadence tables",
     ],
     steps: ["TAM Input", "Clay Waterfall", "Email Verify", "CRM Sync"],
+    tradeoffs: [
+      {
+        label: "Credit Cost Order",
+        detail: "Runs low-cost providers first and short-circuits on a verified match so expensive mobile/enrichment APIs only fire on misses.",
+      },
+      {
+        label: "Catch-all Handling",
+        detail: "Separates catch-all domains from hard-verified emails instead of blending them into primary sequences, protecting sender reputation.",
+      },
+    ],
     results: [], // empty for sample projects
   },
   {
@@ -57,6 +75,18 @@ export const projects: ProjectItem[] = [
       "Posted formatted Slack battlecards with one-click owner claim buttons",
     ],
     steps: ["Webhook Trigger", "Tech Lookup", "Score ICP", "Slack Alert", "Auto Assign"],
+    tradeoffs: [
+      {
+        label: "Personal Email Guard",
+        detail: "Filters freemail domains before calling paid enrichment endpoints to prevent wasted credits and noisy Slack alerts.",
+      },
+      {
+        label: "Idempotency Key",
+        detail: "Keys events on normalized domain + email so duplicate form clicks never double-notify AEs or duplicate CRM records.",
+      },
+    ],
+    templateUrl: "/templates/n8n-inbound-lead-routing.json",
+    templateLabel: "Download n8n JSON",
     results: [],
   },
   {
@@ -76,6 +106,18 @@ export const projects: ProjectItem[] = [
       "Configured multi-inbox sender rotation with automated deliverability health checks",
     ],
     steps: ["Domain Setup", "DNS Alignment", "Warmup Pool", "Inbox Rotate", "Live Outbound"],
+    tradeoffs: [
+      {
+        label: "Blast-Radius Isolation",
+        detail: "Caps mailboxes per secondary domain so a single reputation dip never affects core company mail or other active campaigns.",
+      },
+      {
+        label: "No Open Pixels",
+        detail: "Skips open-tracking pixels on step-1 cold emails to minimize spam filter fingerprinting and measure success via reply rate instead.",
+      },
+    ],
+    templateUrl: "/templates/cold-outbound-dns-checklist.md",
+    templateLabel: "Download DNS Checklist",
     results: [],
   },
   {
@@ -90,11 +132,23 @@ export const projects: ProjectItem[] = [
     problem: "Handling high-volume replies manually took over 15 hours each week and delayed meeting scheduling with interested prospects.",
     solution: [
       "Connected outbound mailboxes to a webhook listener analyzing incoming prospect responses",
-      "Prompted Claude 3.5 Sonnet to categorize intent into Interested, Objection, or Referral",
+      "Prompted Claude Sonnet to categorize intent into Interested, Objection, or Referral",
       "Generated personalized context-aware reply drafts referencing company case studies",
       "Notified account executives in Slack with pre-written replies ready for 1-click send",
     ],
     steps: ["Email Inbound", "LLM Analysis", "Tag Sentiment", "Draft Reply", "AE Notification"],
+    tradeoffs: [
+      {
+        label: "Deterministic Pre-Filter",
+        detail: "Catches obvious OOO auto-replies and unsubscribes with regex before invoking Claude, reducing latency and LLM token cost.",
+      },
+      {
+        label: "Human-in-the-Loop Drafts",
+        detail: "Posts pre-drafted responses to Slack rather than auto-sending, keeping high-stakes sales replies under AE control.",
+      },
+    ],
+    templateUrl: "/templates/n8n-reply-triage-agent.json",
+    templateLabel: "Download n8n JSON",
     results: [],
   },
   {
@@ -114,6 +168,12 @@ export const projects: ProjectItem[] = [
       "Automated weekly executive reporting summaries sent via scheduled email and Slack",
     ],
     steps: ["Event Stream", "ETL Normalizer", "Metrics DB", "Metabase Views", "Weekly Digest"],
+    tradeoffs: [
+      {
+        label: "Bounce & Health Thresholds",
+        detail: "Tracks reply sentiment and bounce spikes per mailbox rather than vanity open rates, catching failing senders early.",
+      },
+    ],
     results: [],
   },
   {
@@ -132,7 +192,13 @@ export const projects: ProjectItem[] = [
       "Identified executive hiring managers and verified their direct work contact info",
       "Auto-populated outbound lists with tailored opening lines referencing open roles",
     ],
-    steps: ["Job Scrape", "Tool Match", "Hiring Lead", "Waterfal Verify", "Export List"],
+    steps: ["Job Scrape", "Tool Match", "Hiring Lead", "Waterfall Verify", "Export List"],
+    tradeoffs: [
+      {
+        label: "Signal Decay Window",
+        detail: "Prioritizes active openings and recent leadership changes over stale evergreen lists so outreach stays timely.",
+      },
+    ],
     results: [],
   },
   {
@@ -152,6 +218,18 @@ export const projects: ProjectItem[] = [
       "Logged sync audit history to Google Sheets for automated error alerts",
     ],
     steps: ["Change Trigger", "Dedupe Logic", "Map Schema", "Write CRM", "Audit Log"],
+    tradeoffs: [
+      {
+        label: "Schema Normalization",
+        detail: "Strips protocol/www prefixes, legal suffixes (Inc/LLC), and phone punctuation before matching to prevent silent duplicates.",
+      },
+      {
+        label: "Auditability",
+        detail: "Logs every write decision to an audit sheet so Ops can trace unexpected overwrites without digging through execution history.",
+      },
+    ],
+    templateUrl: "/templates/n8n-crm-dedupe-sync.json",
+    templateLabel: "Download n8n JSON",
     results: [],
   },
   {
@@ -171,6 +249,12 @@ export const projects: ProjectItem[] = [
       "Saved formatted briefing documents directly to Notion and attached to CRM deals",
     ],
     steps: ["Company Scan", "Extract 10-K", "Generate Points", "Sync Notion", "Ready for AE"],
+    tradeoffs: [
+      {
+        label: "Grounded Context Only",
+        detail: "Restricts LLM prompts to retrieved filings, press, and interviews with explicit fallback text when public data is missing.",
+      },
+    ],
     results: [],
   },
 ];

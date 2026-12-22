@@ -1,0 +1,82 @@
+{
+  "name": "CRM Field Normalization & Dedupe Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-sync",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "sync-webhook",
+      "name": "CRM Update Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body || $input.first().json;\nconst cleanDomain = String(raw.website || raw.domain || '')\n  .toLowerCase()\n  .replace(/^https?:\\/\\//, '')\n  .replace(/^www\\./, '')\n  .split('/')[0]\n  .trim();\nconst cleanEmail = String(raw.email || '').toLowerCase().trim();\nconst cleanCompany = String(raw.company || '')\n  .replace(/,?\\s*(inc|llc|ltd|corp|co)\\.?$/i, '')\n  .trim();\nconst cleanPhone = String(raw.phone || '').replace(/[^\\d+]/g, '');\n\nreturn [{\n  json: {\n    dedupeKey: cleanEmail || cleanDomain,\n    email: cleanEmail,\n    domain: cleanDomain,\n    company: cleanCompany,\n    phone: cleanPhone,\n    source: raw.source || 'sync_webhook',\n    syncedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "sync-normalize",
+      "name": "Normalize Schema",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.dedupeKey }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "sync-guard",
+      "name": "Has Dedupe Key?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "={{$env.AUDIT_SHEET_ID}}",
+        "sheetName": "SyncLog",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "sync-audit",
+      "name": "Append Audit Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1000, 220]
+    }
+  ],
+  "connections": {
+    "CRM Update Webhook": {
+      "main": [[{ "node": "Normalize Schema", "type": "main", "index": 0 }]]
+    },
+    "Normalize Schema": {
+      "main": [[{ "node": "Has Dedupe Key?", "type": "main", "index": 0 }]]
+    },
+    "Has Dedupe Key?": {
+      "main": [
+        [{ "node": "Append Audit Log", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateBy": "UPBYNATURE (https://upbynature.com)",
+    "notes": "Connect your HubSpot/Salesforce upsert node after Normalize Schema and set AUDIT_SHEET_ID."
+  }
+}

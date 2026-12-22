@@ -6,12 +6,13 @@ import Link from "next/link";
 import { ProjectItem } from "@/data/projects";
 import { siteContent, ToolItem } from "@/data/content";
 import { ToolIcon } from "./ToolIcon";
+import { ProjectSchematic } from "./ProjectSchematic";
 import {
   X,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Workflow,
+  Download,
   CheckCircle2,
 } from "lucide-react";
 
@@ -54,17 +55,30 @@ export function CaseStudyModal({
     }
   };
 
-  // Keyboard controls: ESC to close, Left/Right arrows to navigate, and focus trap
+  const isOpen = Boolean(project);
+
+  // Manage body scroll lock and restore focus to the opener only when modal opens/closes
   useEffect(() => {
-    if (!project) return;
+    if (!isOpen) return;
 
     previouslyFocusedElement.current = document.activeElement as HTMLElement;
     document.body.style.overflow = "hidden";
 
-    // Focus the modal container
     if (modalRef.current) {
       modalRef.current.focus();
     }
+
+    return () => {
+      document.body.style.overflow = "unset";
+      if (previouslyFocusedElement.current) {
+        previouslyFocusedElement.current.focus();
+      }
+    };
+  }, [isOpen]);
+
+  // Keyboard controls: ESC to close, Left/Right arrows to navigate, Tab focus trap
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -76,18 +90,28 @@ export function CaseStudyModal({
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
         handleNext();
+      } else if (e.key === "Tab" && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === modalRef.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "unset";
       window.removeEventListener("keydown", handleKeyDown);
-      if (previouslyFocusedElement.current) {
-        previouslyFocusedElement.current.focus();
-      }
     };
-  }, [project, currentIndex]);
+  }, [isOpen, currentIndex]);
 
   if (!project) return null;
 
@@ -169,7 +193,7 @@ export function CaseStudyModal({
         </div>
 
         {/* SCROLLABLE BODY: Two columns on desktop, one column on mobile */}
-        <div className="relative z-10 flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-8 md:space-y-0 md:grid md:grid-cols-12 md:gap-8">
+        <div className="relative z-10 flex-1 overflow-y-auto dark-scrollbar px-6 sm:px-8 py-6 space-y-8 md:space-y-0 md:grid md:grid-cols-12 md:gap-8">
           
           {/* LEFT COLUMN (5 cols on desktop): Thumbnail + White Tool Chips */}
           <div className="md:col-span-5 flex flex-col space-y-6">
@@ -183,18 +207,24 @@ export function CaseStudyModal({
                   className="object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-b from-[#131022] to-[#050409]">
-                  <Workflow className="w-8 h-8 text-[#1F4633] mb-2 opacity-80" />
-                  <span className="text-xs font-mono text-[#F7F1DB]/50">
-                    Thumbnail coming soon
-                  </span>
-                </div>
+                <ProjectSchematic category={project.category} steps={project.steps} />
               )}
             </div>
 
+            {project.templateUrl && (
+              <a
+                href={project.templateUrl}
+                download
+                className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-[#1F4633]/45 hover:bg-[#1F4633] border border-[#8DBF9F]/35 text-[#F7F1DB] text-xs font-bold tracking-wide transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-[#8DBF9F]" />
+                <span>{project.templateLabel || "Download blueprint"}</span>
+              </a>
+            )}
+
             {/* Tool Chips with official logos and names (reused from Services cards) */}
             <div>
-              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#1F4633]/90 block mb-3">
+              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#8DBF9F] block mb-3">
                 INTEGRATED STACK
               </span>
               <div className="flex flex-wrap gap-2">
@@ -223,7 +253,7 @@ export function CaseStudyModal({
             
             {/* 1. The Problem */}
             <div>
-              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#1F4633]/90 block mb-2">
+              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#8DBF9F] block mb-2">
                 THE PROBLEM
               </span>
               <p className="text-xs sm:text-sm text-[#F7F1DB]/80 leading-relaxed font-normal">
@@ -233,13 +263,13 @@ export function CaseStudyModal({
 
             {/* 2. What I Built (3-5 bullets with green check icons) */}
             <div>
-              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#1F4633]/90 block mb-2.5">
+              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#8DBF9F] block mb-2.5">
                 WHAT I BUILT
               </span>
               <ul className="space-y-2.5">
                 {project.solution.map((bullet, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs text-[#F7F1DB]/85 leading-relaxed font-normal">
-                    <div className="mt-0.5 w-4 h-4 rounded-full bg-[#1F4633]/20 text-[#10B981] flex items-center justify-center flex-shrink-0">
+                    <div className="mt-0.5 w-4 h-4 rounded-full bg-[#1F4633]/60 text-[#8DBF9F] flex items-center justify-center flex-shrink-0">
                       <CheckCircle2 className="w-3 h-3 stroke-[2.5]" />
                     </div>
                     <span>{bullet}</span>
@@ -250,32 +280,54 @@ export function CaseStudyModal({
 
             {/* 3. Workflow (Horizontal node diagram with animated flow dot) */}
             <div>
-              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#1F4633]/90 block mb-3">
+              <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#8DBF9F] block mb-3">
                 WORKFLOW ARCHITECTURE
               </span>
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] overflow-x-auto no-scrollbar">
-                <div className="flex items-center gap-2 min-w-max">
+              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+                <div className="flex flex-wrap items-center gap-y-2 gap-x-1.5">
                   {project.steps.map((step, idx) => (
-                    <React.Fragment key={idx}>
-                      <div className="px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-[#F7F1DB] flex items-center gap-1.5 shadow-2xs">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]" />
+                    <div key={idx} className="inline-flex items-center gap-1.5">
+                      <div className="px-2.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-[#F7F1DB] flex items-center gap-1.5 shadow-2xs whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#8DBF9F] shrink-0" />
                         <span>{step}</span>
                       </div>
                       {idx < project.steps.length - 1 && (
-                        <div className="relative w-6 h-[2px] bg-[#1F4633]/40 flex items-center justify-center flex-shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633] animate-pulse" />
-                        </div>
+                        <div className="w-3 h-[2px] bg-[#8DBF9F]/40 flex-shrink-0" aria-hidden="true" />
                       )}
-                    </React.Fragment>
+                    </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* 4. Result (Shown ONLY if the project has real results) */}
+            {/* 4. Engineering Trade-offs & Constraints */}
+            {project.tradeoffs && project.tradeoffs.length > 0 && (
+              <div>
+                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#8DBF9F] block mb-2.5">
+                  TRADE-OFFS &amp; CONSTRAINTS
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {project.tradeoffs.map((item) => (
+                    <div
+                      key={item.label}
+                      className="p-3 rounded-xl bg-white/[0.04] border border-white/10"
+                    >
+                      <div className="text-[11px] font-bold text-[#F7F1DB] mb-1">
+                        {item.label}
+                      </div>
+                      <p className="text-[11px] text-[#F7F1DB]/75 leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 5. Result (Shown ONLY if the project has real results) */}
             {project.results && project.results.length > 0 && (
               <div>
-                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#1F4633]/90 block mb-3">
+                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#8DBF9F] block mb-3">
                   RESULTS
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -325,7 +377,7 @@ export function CaseStudyModal({
 
           {/* Prev/Next arrows & Counter */}
           <div className="flex items-center gap-3">
-            <span className="text-xs font-mono text-[#F7F1DB]/50">
+            <span className="text-xs font-mono text-[#F7F1DB]/70">
               {currentIndex + 1} / {total}
             </span>
             <div className="flex items-center gap-1.5">
@@ -358,24 +410,17 @@ export function CaseStudyModal({
 
         @keyframes flipExpand {
           0% {
-            opacity: 0.2;
-            transform: scale(0.65) rotateY(-80deg);
-          }
-          45% {
-            opacity: 0.8;
+            opacity: 0;
+            transform: scale(0.96) translateY(10px);
           }
           100% {
             opacity: 1;
-            transform: scale(1) rotateY(0deg);
+            transform: scale(1) translateY(0);
           }
         }
 
         .animate-flip-expand {
-          animation: flipExpand 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-          transform-style: preserve-3d;
-          -webkit-transform-style: preserve-3d;
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
+          animation: flipExpand 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         @media (prefers-reduced-motion: reduce) {

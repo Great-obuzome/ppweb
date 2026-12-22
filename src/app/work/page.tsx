@@ -41,7 +41,7 @@ export default function WorkLibraryPage() {
       {/* Navbar with same brand header */}
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-10 pt-32 pb-24">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-6 sm:px-10 pt-12 sm:pt-16 pb-24">
         {/* Unified Section Header */}
         <SectionHeader
           as="h1"

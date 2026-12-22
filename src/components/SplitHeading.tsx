@@ -78,9 +78,9 @@ export function SplitHeading({
     };
   } else if (theme === "cta") {
     leadColorClass = "text-[#F7F1DB]";
-    accentColorClass = "text-[#F7F1DB]/55";
+    accentColorClass = "text-[#F7F1DB]/80";
     accentGradientStyle = {
-      color: "rgba(247, 241, 219, 0.55)",
+      color: "rgba(247, 241, 219, 0.80)",
     };
   }
 

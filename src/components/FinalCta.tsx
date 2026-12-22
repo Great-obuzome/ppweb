@@ -9,7 +9,7 @@ export function FinalCta() {
   const { finalCta } = siteContent;
 
   return (
-    <div className="w-full bg-[#1F4633] text-[#F7F1DB] py-24 px-6 relative overflow-hidden">
+    <div data-nav-theme="dark" className="w-full bg-[#1F4633] text-[#F7F1DB] py-24 px-6 relative overflow-hidden">
       {/* Subtle decorative circles */}
       <div className="absolute -right-24 -bottom-24 w-96 h-96 rounded-full border border-white/10 pointer-events-none" />
       <div className="absolute -left-20 -top-20 w-80 h-80 rounded-full border border-white/10 pointer-events-none" />

@@ -12,105 +12,63 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [activeLink, setActiveLink] = useState<string | null>(null);
-  const [navDelay, setNavDelay] = useState(0);
   const navPillRef = useRef<HTMLElement>(null);
   const { brand, navigation } = siteContent;
   const shouldReduceMotion = useReducedMotion();
+  const navDelay = 0;
 
   useEffect(() => {
-    try {
-      const seen = sessionStorage.getItem("upbynature_intro_seen");
-      if (!seen) {
-        setNavDelay(0.5);
+    // 1. Lightweight IntersectionObserver for dark bands under the top navbar strip
+    const darkElements = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-nav-theme="dark"]')
+    );
+    const visibleDark = new Set<Element>();
+
+    const darkObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleDark.add(entry.target);
+          } else {
+            visibleDark.delete(entry.target);
+          }
+        }
+        setIsDark(visibleDark.size > 0);
+      },
+      {
+        rootMargin: "-16px 0px -88% 0px",
+        threshold: 0,
       }
-    } catch {
-      // sessionStorage unavailable
-    }
-  }, []);
+    );
 
-  useEffect(() => {
-    let animationFrameId: number;
+    darkElements.forEach((el) => darkObserver.observe(el));
 
-    const handleScrollAndCheck = () => {
-      cancelAnimationFrame(animationFrameId);
+    // 2. Active section tracking via IntersectionObserver (zero scroll layout thrashing)
+    const sectionIds = ["work", "services", "demo", "process", "about", "contact"];
+    const sectionElements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
 
-      animationFrameId = requestAnimationFrame(() => {
-        if (!navPillRef.current) return;
-        const pr = navPillRef.current.getBoundingClientRect();
-
-        // 1. Detect if the floating pill is over a dark section or card
-        // (WorkingWith section, SelectedWork dark project cards, Final CTA & Footer band)
-        const darkCandidates = document.querySelectorAll<HTMLElement>(
-          'section, footer, div[class*="group"], div[class*="bg-"]'
-        );
-
-        let overDark = false;
-
-        for (let i = 0; i < darkCandidates.length; i++) {
-          const el = darkCandidates[i];
-          if (el.tagName === "BODY" || el.tagName === "HTML" || el.closest("header")) continue;
-
-          const cls = el.className ? el.className.toString() : "";
-          const isDarkElement =
-            el.tagName === "FOOTER" ||
-            cls.includes("bg-[#050409]") ||
-            (cls.includes("bg-[#1F4633]") && !cls.includes("bg-[#1F4633]/")) ||
-            cls.includes("bg-[#0c0b14]");
-
-          if (!isDarkElement) continue;
-
-          const r = el.getBoundingClientRect();
-          // Filter out tiny chips/badges: must be a full section or card (min width 240px, min height 100px)
-          if (r.width < 240 || r.height < 100) continue;
-
-          // Check if dark element overlaps the floating pill bounding rect
-          if (
-            r.top <= pr.bottom - 4 &&
-            r.bottom >= pr.top + 4 &&
-            r.left <= pr.right - 10 &&
-            r.right >= pr.left + 10
-          ) {
-            overDark = true;
-            break;
-          }
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        const intersecting = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (intersecting.length > 0) {
+          setActiveLink(`#${intersecting[0].target.id}`);
         }
+      },
+      {
+        rootMargin: "-22% 0px -60% 0px",
+        threshold: 0,
+      }
+    );
 
-        setIsDark(overDark);
-
-        // 2. Active section detection for the sliding pill highlight
-        const sectionIds = ["work", "services", "process", "about", "contact"];
-        let matchedSection: string | null = null;
-
-        for (const id of sectionIds) {
-          const sec = document.getElementById(id);
-          if (!sec) continue;
-          const secRect = sec.getBoundingClientRect();
-          // Active when section header / reading zone is in the upper area
-          if (secRect.top <= 260 && secRect.bottom >= 140) {
-            matchedSection = `#${id}`;
-          }
-        }
-
-        // If scrolled to the bottom of the page, activate #contact
-        if (
-          window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 80
-        ) {
-          matchedSection = "#contact";
-        }
-
-        setActiveLink(matchedSection);
-      });
-    };
-
-    window.addEventListener("scroll", handleScrollAndCheck, { passive: true });
-    window.addEventListener("resize", handleScrollAndCheck, { passive: true });
-    handleScrollAndCheck();
+    sectionElements.forEach((el) => sectionObserver.observe(el));
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener("scroll", handleScrollAndCheck);
-      window.removeEventListener("resize", handleScrollAndCheck);
+      darkObserver.disconnect();
+      sectionObserver.disconnect();
     };
   }, []);
 
@@ -181,8 +139,8 @@ export function Navbar() {
             className="hidden md:flex items-center p-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.16em] relative pointer-events-auto transition-all duration-200 select-none glass-nav-pill"
             style={{
               backgroundColor: isDark
-                ? "rgba(255, 255, 255, 0.16)"
-                : "rgba(255, 255, 255, 0.38)",
+                ? "rgba(5, 4, 9, 0.58)"
+                : "rgba(247, 241, 219, 0.80)",
               backdropFilter: "blur(18px) saturate(1.6)",
               WebkitBackdropFilter: "blur(18px) saturate(1.6)",
               border: isDark
@@ -218,7 +176,7 @@ export function Navbar() {
             {/* Links with Sliding Active Highlight Pill */}
             <div className="flex items-center space-x-1 sm:space-x-1.5 relative z-10">
               {navigation.links.map((link) => {
-                const isActive = activeLink === link.href;
+                const isActive = activeLink === link.href.replace(/^\//, "");
                 return (
                   <a
                     key={link.label}
@@ -361,7 +319,7 @@ export function Navbar() {
               }`}
             >
               {navigation.links.map((link) => {
-                const isActive = activeLink === link.href;
+                const isActive = activeLink === link.href.replace(/^\//, "");
                 return (
                   <a
                     key={link.label}

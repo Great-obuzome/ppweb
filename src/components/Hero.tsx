@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { siteContent, ToolItem } from "@/data/content";
 import { ToolIcon } from "./ToolIcon";
 import { WorkflowCanvas } from "./WorkflowCanvas";
@@ -15,9 +15,7 @@ export function Hero() {
   const { hero, tools } = siteContent;
   const shouldReduceMotion = useReducedMotion();
 
-  // Intro animation states (once per session)
-  const [isFirstVisit, setIsFirstVisit] = useState(false);
-  const [showIntroSplash, setShowIntroSplash] = useState(false);
+  // Ring rotation starts right after the subtle tile entrance finishes (no blocking splash screen)
   const [rotationReady, setRotationReady] = useState(false);
   const [mobileRotationReady, setMobileRotationReady] = useState(false);
 
@@ -34,11 +32,15 @@ export function Hero() {
   const [contentScale, setContentScale] = useState(1);
 
   // Mobile ring states
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [mobileRingDiameter, setMobileRingDiameter] = useState(360);
   const [mobileHeadlineFontSize, setMobileHeadlineFontSize] = useState(26);
   const mobileTextRef = useRef<HTMLDivElement>(null);
 
-  // Session intro animation initialization (Step 1 -> Step 2 -> Step 3)
+  const DesktopHeadingTag: "h1" | "div" = isMobileViewport ? "div" : "h1";
+  const MobileHeadingTag: "h1" | "div" = isMobileViewport ? "h1" : "div";
+
+  // Start orbit rotation after the quick tile spring arrival
   useEffect(() => {
     if (shouldReduceMotion) {
       setRotationReady(true);
@@ -46,44 +48,12 @@ export function Hero() {
       return;
     }
 
-    let first = false;
-    try {
-      const stored = sessionStorage.getItem("upbynature_intro_seen");
-      if (!stored) {
-        first = true;
-        sessionStorage.setItem("upbynature_intro_seen", "1");
-      }
-    } catch {
-      first = false;
-    }
+    const rotTimer = setTimeout(() => {
+      setRotationReady(true);
+      setMobileRotationReady(true);
+    }, 900);
 
-    setIsFirstVisit(first);
-
-    if (first) {
-      // Step 1: Cream splash screen for 500ms
-      setShowIntroSplash(true);
-      const splashTimer = setTimeout(() => {
-        setShowIntroSplash(false);
-      }, 500);
-
-      // Step 3: Tiles land by ~1.4s, then rotation begins
-      const rotTimer = setTimeout(() => {
-        setRotationReady(true);
-        setMobileRotationReady(true);
-      }, 1450);
-
-      return () => {
-        clearTimeout(splashTimer);
-        clearTimeout(rotTimer);
-      };
-    } else {
-      // Returning in session: skip Step 1 splash
-      const rotTimer = setTimeout(() => {
-        setRotationReady(true);
-        setMobileRotationReady(true);
-      }, 850);
-      return () => clearTimeout(rotTimer);
-    }
+    return () => clearTimeout(rotTimer);
   }, [shouldReduceMotion]);
 
   // Check if pointer is released inside the central text safe zone on desktop
@@ -103,6 +73,7 @@ export function Hero() {
     const handleResize = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      setIsMobileViewport(vw < 768);
 
       // Desktop ring resize
       if (vw >= 768) {
@@ -223,64 +194,17 @@ export function Hero() {
   const mobileRadius = (mobileRingDiameter - 42) / 2;
   const mobileSafeDiameter = (mobileRadius - 21 - 20) * 2; // R_inner - 20px clearance
 
-  // Intro Step 2 delay (after Step 1 splash completes)
-  const introStep2Delay = shouldReduceMotion ? 0 : isFirstVisit ? 0.5 : 0;
-  const introStep3BaseDelay = shouldReduceMotion ? 0 : isFirstVisit ? 0.75 : 0.25;
+  // Immediate headline visibility — no blocking splash or blur delay
+  const introStep2Delay = 0;
+  const introStep3BaseDelay = shouldReduceMotion ? 0 : 0.12;
 
   return (
     <section
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{
-        minHeight: "100svh",
-      }}
-      className="relative w-full flex flex-col justify-between items-center select-none bg-[#F7F1DB] overflow-hidden"
+      className="relative w-full min-h-[100svh] md:min-h-[calc(100svh-5rem)] flex flex-col justify-between items-center select-none bg-[#F7F1DB] overflow-hidden"
     >
-      {/* ================================================================= */}
-      {/* INTRO ANIMATION STEP 1: Cream overlay with icon logo (0 - 500ms) */}
-      {/* ================================================================= */}
-      <AnimatePresence>
-        {showIntroSplash && !shouldReduceMotion && (
-          <motion.div
-            id="hero-intro-splash"
-            key="hero-intro-splash"
-            className="fixed inset-0 z-[100] bg-[#F7F1DB] flex items-center justify-center pointer-events-none"
-            initial={{ opacity: 1 }}
-            animate={{ opacity: [0, 1, 1, 0] }}
-            exit={{ opacity: 0 }}
-            transition={{
-              duration: 0.5,
-              times: [0, 0.25, 0.75, 1],
-              ease: "easeInOut",
-            }}
-          >
-            <motion.span
-              className="w-[36px] h-[48px] flex-shrink-0"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: [0.9, 1, 1, 0.96], opacity: [0, 1, 1, 0] }}
-              transition={{
-                duration: 0.5,
-                times: [0, 0.25, 0.75, 1],
-                ease: "easeInOut",
-              }}
-              style={{
-                backgroundColor: "#1F4633",
-                WebkitMaskImage: "url(/images/monogram-mask.png)",
-                maskImage: "url(/images/monogram-mask.png)",
-                WebkitMaskSize: "contain",
-                maskSize: "contain",
-                WebkitMaskRepeat: "no-repeat",
-                maskRepeat: "no-repeat",
-                WebkitMaskPosition: "center",
-                maskPosition: "center",
-              }}
-              aria-hidden="true"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Workflow Background Canvas */}
       <WorkflowCanvas />
 
@@ -325,7 +249,7 @@ export function Hero() {
               <div
                 className="absolute inset-0 rounded-full pointer-events-none"
                 style={{
-                  animationName: rotationReady ? "orbitRotate" : "none",
+                  animationName: rotationReady && !shouldReduceMotion ? "orbitRotate" : "none",
                   animationDuration: "90s",
                   animationTimingFunction: "linear",
                   animationIterationCount: "infinite",
@@ -384,17 +308,13 @@ export function Hero() {
               </div>
             </div>
 
-            {/* Desktop Center Text Block with Blur-to-Sharpen intro */}
+            {/* Desktop Center Text Block — crisp on first paint */}
             <motion.div
               ref={textBlockRef}
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, filter: "blur(12px)" }
-              }
-              animate={{ opacity: 1, filter: "blur(0px)" }}
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0.2 : 0.6,
+                duration: shouldReduceMotion ? 0 : 0.45,
                 delay: introStep2Delay,
                 ease: EASE_OUT_EXPO,
               }}
@@ -405,7 +325,7 @@ export function Hero() {
               }}
             >
               {/* Desktop Headline (Weight 700 via --hero-weight) */}
-              <h1
+              <DesktopHeadingTag
                 className="tracking-tight leading-[1.12] text-center"
                 style={{
                   fontWeight: "var(--hero-weight, 700)",
@@ -450,7 +370,7 @@ export function Hero() {
                     pipeline.
                   </span>
                 </span>
-              </h1>
+              </DesktopHeadingTag>
 
               {/* Sub-line */}
               <p
@@ -523,7 +443,7 @@ export function Hero() {
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/80 backdrop-blur-xs border border-[#1F4633]/20 text-[10px] font-semibold tracking-wide text-[#1F4633] shadow-2xs select-none"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633] animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]" aria-hidden="true" />
                   <span>Give them a push</span>
                 </motion.div>
               </div>
@@ -593,7 +513,7 @@ export function Hero() {
             <div
               className="absolute inset-0 rounded-full pointer-events-none"
               style={{
-                animationName: mobileRotationReady ? "mobileOrbitRotate" : "none",
+                animationName: mobileRotationReady && !shouldReduceMotion ? "mobileOrbitRotate" : "none",
                 animationDuration: "80s",
                 animationTimingFunction: "linear",
                 animationIterationCount: "infinite",
@@ -636,7 +556,7 @@ export function Hero() {
                       <div
                         className="w-full h-full"
                         style={{
-                          animationName: mobileRotationReady ? "mobileOrbitCounterRotate" : "none",
+                          animationName: mobileRotationReady && !shouldReduceMotion ? "mobileOrbitCounterRotate" : "none",
                           animationDuration: "80s",
                           animationTimingFunction: "linear",
                           animationIterationCount: "infinite",
@@ -662,17 +582,13 @@ export function Hero() {
               })}
             </div>
 
-            {/* TEXT INSIDE THE RING: Headline and Primary Pill Button */}
+            {/* TEXT INSIDE THE RING: Headline and Primary Pill Button — crisp on first paint */}
             <motion.div
               ref={mobileTextRef}
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, filter: "blur(12px)" }
-              }
-              animate={{ opacity: 1, filter: "blur(0px)" }}
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0.2 : 0.6,
+                duration: shouldReduceMotion ? 0 : 0.45,
                 delay: introStep2Delay,
                 ease: EASE_OUT_EXPO,
               }}
@@ -682,7 +598,7 @@ export function Hero() {
               }}
             >
               {/* Headline: balanced lines, weight 700 via --hero-weight, tight tracking -0.02em, line-height 1.1 */}
-              <h1
+              <MobileHeadingTag
                 className="tracking-[-0.02em] leading-[1.1] text-center [text-wrap:balance]"
                 style={{
                   fontWeight: "var(--hero-weight, 700)",
@@ -705,7 +621,7 @@ export function Hero() {
                 >
                   fill your pipeline.
                 </span>
-              </h1>
+              </MobileHeadingTag>
 
               {/* Primary Pill Button: height 48px, 14px medium-weight text */}
               <a
@@ -824,12 +740,12 @@ export function Hero() {
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          div[style*="animation: orbitRotate"],
-          div[style*="animation: orbitCounterRotate"],
-          div[style*="animation: mobileOrbitRotate"],
-          div[style*="animation: mobileOrbitCounterRotate"],
-          div[style*="animation: toolFloat"],
-          div[style*="animation: mobileTileFloat"] {
+          div[style*="orbitRotate"],
+          div[style*="orbitCounterRotate"],
+          div[style*="mobileOrbitRotate"],
+          div[style*="mobileOrbitCounterRotate"],
+          div[style*="toolFloat"],
+          div[style*="mobileTileFloat"] {
             animation: none !important;
           }
         }

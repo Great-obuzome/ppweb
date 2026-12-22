@@ -44,39 +44,19 @@ export function Services() {
   const featured = services.items[0];
   const smallerCards = services.items.slice(1);
 
-  // 6 capability blocks for the Featured Card
-  const capabilityList = [
-    {
-      title: "Waterfall enrichment",
-      description: "Multiple data providers, one clean record.",
-      icon: <Layers className="w-3.5 h-3.5 text-[#1F4633]" />,
-    },
-    {
-      title: "Email verification",
-      description: "Verified work emails before anything is sent.",
-      icon: <CheckCircle2 className="w-3.5 h-3.5 text-[#1F4633]" />,
-    },
-    {
-      title: "Phone and signal data",
-      description: "Mobile numbers and buying signals when they exist.",
-      icon: <Radio className="w-3.5 h-3.5 text-[#1F4633]" />,
-    },
-    {
-      title: "AI research",
-      description: "Company summaries and personalization points.",
-      icon: <Sparkles className="w-3.5 h-3.5 text-[#1F4633]" />,
-    },
-    {
-      title: "ICP scoring",
-      description: "Rank accounts by fit and intent.",
-      icon: <Target className="w-3.5 h-3.5 text-[#1F4633]" />,
-    },
-    {
-      title: "CRM sync",
-      description: "Deduplicated records pushed into HubSpot or Salesforce.",
-      icon: <RefreshCw className="w-3.5 h-3.5 text-[#1F4633]" />,
-    },
+  const capabilityIcons = [
+    <Layers key="layers" className="w-3.5 h-3.5 text-[#1F4633]" />,
+    <CheckCircle2 key="check" className="w-3.5 h-3.5 text-[#1F4633]" />,
+    <Radio key="radio" className="w-3.5 h-3.5 text-[#1F4633]" />,
+    <Sparkles key="sparkles" className="w-3.5 h-3.5 text-[#1F4633]" />,
+    <Target key="target" className="w-3.5 h-3.5 text-[#1F4633]" />,
+    <RefreshCw key="refresh" className="w-3.5 h-3.5 text-[#1F4633]" />,
   ];
+
+  const capabilityList = (featured?.capabilities || []).map((cap, i) => ({
+    ...cap,
+    icon: capabilityIcons[i % capabilityIcons.length],
+  }));
 
   // 5 flow nodes for the Featured Card flow strip
   const flowNodes = [
@@ -118,10 +98,9 @@ export function Services() {
                 </span>
               </div>
 
-              {/* Status indicator: #1F4633 dot with slow soft pulse */}
-              <div className="relative flex items-center justify-center w-3 h-3">
-                <span className="absolute w-2.5 h-2.5 rounded-full bg-[#1F4633] opacity-35 animate-ping motion-reduce:animate-none" />
-                <span className="relative w-2 h-2 rounded-full bg-[#1F4633]" />
+              {/* Status indicator: calm static dot */}
+              <div className="relative flex items-center justify-center w-3 h-3" aria-hidden="true">
+                <span className="w-2 h-2 rounded-full bg-[#1F4633]" />
               </div>
             </div>
 
@@ -140,7 +119,7 @@ export function Services() {
 
                 <div className="pt-4 border-t border-[#1F4633]/10">
                   <div className="mb-3">
-                    <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1F4633]/70 block">
+                    <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1F4633] block">
                       PRIMARY STACK
                     </span>
                   </div>
@@ -202,15 +181,15 @@ export function Services() {
             {/* Bottom: Mini Flow Strip across the full card */}
             <div className="relative z-10 pt-6 mt-8 border-t border-[#1F4633]/10">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#1F4633]/70">
+                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#1F4633]">
                   AUTOMATED PIPELINE FLOW
                 </span>
-                <span className="text-[10px] text-[#050409]/40 font-mono hidden sm:inline-block">
+                <span className="text-[10px] text-[#050409]/65 font-mono hidden sm:inline-block">
                   Continuous waterfall loop
                 </span>
               </div>
 
-              <div className="overflow-x-auto pb-2 -mx-2 px-2 scrollbar-none">
+              <div className="overflow-x-auto pb-2 -mx-2 px-2 no-scrollbar">
                 <div className="min-w-[620px] lg:min-w-0 flex items-center justify-between relative py-2.5 px-3">
                   {/* Track line connecting nodes */}
                   <div className="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-[1.5px] bg-[#1F4633]/20 z-0" />
@@ -257,13 +236,12 @@ export function Services() {
               <div>
                 {/* Top Badge & Pulsing Status Dot */}
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[11px] font-bold tracking-[0.2em] text-[#1F4633]/70 uppercase">
+                  <span className="text-[11px] font-bold tracking-[0.2em] text-[#1F4633] uppercase">
                     {service.badge || `System 0${idx + 2}`}
                   </span>
 
-                  <div className="relative flex items-center justify-center w-3 h-3">
-                    <span className="absolute w-2.5 h-2.5 rounded-full bg-[#1F4633] opacity-35 animate-ping motion-reduce:animate-none" />
-                    <span className="relative w-2 h-2 rounded-full bg-[#1F4633]" />
+                  <div className="relative flex items-center justify-center w-3 h-3" aria-hidden="true">
+                    <span className="w-2 h-2 rounded-full bg-[#1F4633]" />
                   </div>
                 </div>
 
@@ -293,7 +271,7 @@ export function Services() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]" />
                         <span className="text-[10px] font-semibold text-[#1F4633]">VP Sales</span>
                       </div>
                     </div>
@@ -310,8 +288,8 @@ export function Services() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]/50" />
-                        <span className="text-[10px] font-medium text-[#050409]/60">Head of Growth</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]/60" />
+                        <span className="text-[10px] font-medium text-[#050409]/70">Head of Growth</span>
                       </div>
                     </div>
 
@@ -327,8 +305,8 @@ export function Services() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]/40" />
-                        <span className="text-[10px] font-medium text-[#050409]/50">Founder & CEO</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]/40" />
+                        <span className="text-[10px] font-medium text-[#050409]/65">Founder & CEO</span>
                       </div>
                     </div>
                   </div>
@@ -343,8 +321,8 @@ export function Services() {
                           <Mail className="w-3.5 h-3.5" />
                         </div>
                         <span className="text-[10px] font-bold text-[#050409] tracking-tight">inbox 1</span>
-                        <span className="text-[9px] font-medium text-[#10B981] flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                        <span className="text-[9px] font-semibold text-[#1F4633] flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]" />
                           Sending
                         </span>
                       </div>
@@ -354,8 +332,8 @@ export function Services() {
                           <Mail className="w-3.5 h-3.5" />
                         </div>
                         <span className="text-[10px] font-bold text-[#050409] tracking-tight">inbox 2</span>
-                        <span className="text-[9px] font-medium text-[#050409]/60 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]/50" />
+                        <span className="text-[9px] font-medium text-[#050409]/70 flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]/55" />
                           Warmup
                         </span>
                       </div>
@@ -365,8 +343,8 @@ export function Services() {
                           <Mail className="w-3.5 h-3.5" />
                         </div>
                         <span className="text-[10px] font-bold text-[#050409] tracking-tight">inbox 3</span>
-                        <span className="text-[9px] font-medium text-[#050409]/60 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]/50" />
+                        <span className="text-[9px] font-medium text-[#050409]/70 flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]/40" />
                           Ready
                         </span>
                       </div>
@@ -385,19 +363,19 @@ export function Services() {
 
                       {/* Node 1: Trigger */}
                       <div className="relative z-10 flex flex-col items-center gap-1 bg-white border border-[#1F4633]/20 px-2.5 py-1.5 rounded-lg shadow-2xs">
-                        <Zap className="w-3.5 h-3.5 text-[#EA4B71]" />
+                        <Zap className="w-3.5 h-3.5 text-[#1F4633]" />
                         <span className="text-[10px] font-bold text-[#050409]">Trigger</span>
                       </div>
 
                       {/* Node 2: AI Step */}
                       <div className="relative z-10 flex flex-col items-center gap-1 bg-white border border-[#1F4633]/20 px-2.5 py-1.5 rounded-lg shadow-2xs">
-                        <Bot className="w-3.5 h-3.5 text-[#D97757]" />
+                        <Bot className="w-3.5 h-3.5 text-[#1F4633]" />
                         <span className="text-[10px] font-bold text-[#1F4633]">AI Step</span>
                       </div>
 
                       {/* Node 3: Action */}
                       <div className="relative z-10 flex flex-col items-center gap-1 bg-white border border-[#1F4633]/20 px-2.5 py-1.5 rounded-lg shadow-2xs">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1F4633]" />
                         <span className="text-[10px] font-bold text-[#050409]">Action</span>
                       </div>
                     </div>
@@ -408,7 +386,7 @@ export function Services() {
               {/* Bottom: Primary Stack Chips and Text Link */}
               <div className="relative z-10 pt-4 mt-4 border-t border-[#1F4633]/10">
                 <div className="mb-2.5">
-                  <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1F4633]/70 block">
+                  <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1F4633] block">
                     PRIMARY STACK
                   </span>
                 </div>

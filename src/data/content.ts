@@ -207,30 +207,30 @@ export interface PortfolioContent {
 export const siteContent: PortfolioContent = {
   brand: {
     name: "UPBYNATURE",
-    tagline: "GTM Engineering & Outbound Automation",
-    creator: "Daniel",
-    role: "GTM Engineer",
-    location: "Global Remote",
-    availability: "Available for new projects & retainers",
+    tagline: "AI Automation & GTM Engineering",
+    creator: "Great Obuzome",
+    role: "AI Automation & GTM Engineer",
+    location: "London Area, United Kingdom",
+    availability: "Available for retainers & projects",
     calendlyUrl: "https://calendly.com/upbynature/discovery-call", // TODO: Replace with your actual Calendly / Cal.com link
-    email: "daniel@upbynature.com", // TODO: Replace with your actual contact email
+    email: "upbynature@gmail.com",
     socials: {
-      linkedin: "https://linkedin.com/in/daniel-gtm", // TODO: Replace with your LinkedIn URL
-      twitter: "https://x.com/upbynature", // TODO: Replace with your X/Twitter URL
-      fiverr: "https://fiverr.com/upbynature", // TODO: Replace with your Fiverr profile URL
+      linkedin: "https://www.linkedin.com/in/great-obuzome-73a71a3b5",
+      twitter: "https://x.com/upbynature", // TODO: Confirm or replace with your X/Twitter URL
+      fiverr: "https://fiverr.com/upbynature", // TODO: Confirm or replace with your Fiverr profile URL
     },
   },
 
   navigation: {
     links: [
-      { label: "Work", href: "#work" },
-      { label: "Services", href: "#services" },
-      { label: "Process", href: "#process" },
-      { label: "About", href: "#about" },
-      { label: "Contact", href: "#contact" },
+      { label: "Work", href: "/#work" },
+      { label: "Services", href: "/#services" },
+      { label: "Process", href: "/#process" },
+      { label: "About", href: "/#about" },
+      { label: "Contact", href: "/#contact" },
     ],
     ctaSecondary: { label: "Book a call", href: "https://calendly.com/upbynature/discovery-call" },
-    ctaPrimary: { label: "Work with me", href: "#contact" },
+    ctaPrimary: { label: "Work with me", href: "/#contact" },
   },
 
   hero: {
@@ -238,7 +238,7 @@ export const siteContent: PortfolioContent = {
       lead: "I build the systems that",
       accent: "fill your pipeline.",
     },
-    subline: "GTM engineer. Clay, n8n, AI agents and outbound automation for startups and agencies.",
+    subline: "AI automation & GTM engineer. Clay, n8n, Claude, Apollo and HubSpot systems for logistics, freight and B2B teams.",
     ctaPrimary: { label: "Book a free discovery call", href: "https://calendly.com/upbynature/discovery-call" },
     ctaSecondary: { label: "See my work", href: "#work" },
     builtWithLabel: "Built with",
@@ -267,35 +267,35 @@ export const siteContent: PortfolioContent = {
         logo: "/platforms/fiverr.svg",
         url: "https://fiverr.com/upbynature", // TODO: Replace with real Fiverr profile URL
         caption: "Top services",
-        accessibleLabel: "Daniel on Fiverr",
+        accessibleLabel: "Great Obuzome on Fiverr",
       },
       {
         name: "Upwork",
         logo: "/platforms/upwork.svg",
         url: "https://www.upwork.com/freelancers/~upbynature", // TODO: Replace with real Upwork profile URL
         caption: "Hire me",
-        accessibleLabel: "Daniel on Upwork",
+        accessibleLabel: "Great Obuzome on Upwork",
       },
       {
         name: "Discord",
         logo: "/platforms/discord.svg",
         url: "https://discord.gg/upbynature", // TODO: Replace with real Discord invite / community link
         caption: "Join the community",
-        accessibleLabel: "Daniel on Discord",
+        accessibleLabel: "Great Obuzome on Discord",
       },
       {
         name: "LinkedIn",
         logo: "/platforms/linkedin.svg",
-        url: "https://linkedin.com/in/daniel-gtm", // TODO: Replace with real LinkedIn profile URL
+        url: "https://www.linkedin.com/in/great-obuzome-73a71a3b5",
         caption: "Let's connect",
-        accessibleLabel: "Daniel on LinkedIn",
+        accessibleLabel: "Great Obuzome on LinkedIn",
       },
       {
         name: "X",
         logo: "/platforms/x.svg",
         url: "https://x.com/upbynature", // TODO: Replace with real X profile URL
         caption: "Follow along",
-        accessibleLabel: "Daniel on X (formerly Twitter)",
+        accessibleLabel: "Great Obuzome on X (formerly Twitter)",
       },
     ],
 
@@ -589,6 +589,7 @@ export const siteContent: PortfolioContent = {
   },
 
   // Section 5: Selected Work
+  // NOTE: Actual project cards are sourced from src/data/projects.ts.
   caseStudies: {
     eyebrow: "Selected work",
     heading: {
@@ -599,44 +600,7 @@ export const siteContent: PortfolioContent = {
     description: "A look at the systems I build, from enrichment workflows to outbound setups.",
     buttonLabel: "All projects",
     buttonUrl: "/work",
-    items: [
-      {
-        id: "cs-1",
-        metric: "+312 qualified leads in 30 days",
-        headline: "Autonomous Clay waterfall + AI hyper-personalization for a Series A B2B SaaS",
-        industry: "Enterprise DevOps SaaS",
-        description:
-          "Built a waterfall scraping pipeline tracking recently funded GitHub repositories and matched decision makers. Automated personalization generated an 11.4% positive reply rate.",
-        tools: ["Clay", "Instantly.ai", "Claude", "HubSpot"],
-        linkText: "Read case study",
-        linkUrl: "#contact",
-        isPlaceholderTodo: true,
-      },
-      {
-        id: "cs-2",
-        metric: "4.8x pipeline value generated",
-        headline: "Cold outbound deliverability overhaul and multi-inbox rotation setup",
-        industry: "B2B Recruitment Agency",
-        description:
-          "Migrated client from a burned primary domain to 25 isolated secondary domains with automated warmup. Resulted in 42 meetings booked in the first 6 weeks without domain blacklisting.",
-        tools: ["Smartlead", "n8n", "Google Sheets", "Apollo.io"],
-        linkText: "Read case study",
-        linkUrl: "#contact",
-        isPlaceholderTodo: true,
-      },
-      {
-        id: "cs-3",
-        metric: "18 hrs/week saved in manual research",
-        headline: "AI inbound lead qualification agent & instant CRM synchronization",
-        industry: "Fintech Advisory Firm",
-        description:
-          "Designed an n8n + Claude system that monitors incoming forms, executes 20+ enrichment checks via Clay, scores readiness, and pings AE Slack channels with pre-drafted talking points.",
-        tools: ["n8n", "Claude", "Clay", "Slack"],
-        linkText: "Read case study",
-        linkUrl: "#contact",
-        isPlaceholderTodo: true,
-      },
-    ],
+    items: [],
   },
 
   // Section 6: About
@@ -644,22 +608,22 @@ export const siteContent: PortfolioContent = {
     eyebrow: "About",
     heading: {
       lead: "Hi, I'm",
-      accent: "Daniel.",
+      accent: "Great.",
     },
-    bio: "I'm a GTM engineer with a background in data analytics. I build AI-powered lead generation, enrichment and outbound systems with tools like Clay and n8n, so startups, agencies and small businesses can fill their pipeline without the manual work.",
+    bio: "I'm Great Obuzome, an AI automation and GTM engineer based in the London Area with a background in data analytics. I help logistics and freight companies, B2B startups, and agencies generate qualified opportunities, automate sales workflows, and eliminate repetitive manual work using Clay, n8n, Apollo, HubSpot, and AI agents.",
     photoUrl: "/images/daniel.webp",
     photoFallback: "/images/daniel.jpg",
-    badgeText: "Available for new projects",
+    badgeText: "Available for retainers & projects",
     discoveryCallText: "Book a free discovery call",
     discoveryCallUrl: "https://calendly.com/upbynature/discovery-call", // TODO: Replace with real link
     stats: [
-      { value: "40+", label: "Systems Deployed", isPlaceholderTodo: true },
-      { value: "15+", label: "GTM Tools Mastered", isPlaceholderTodo: true },
-      { value: "4+ yrs", label: "Pipeline Experience", isPlaceholderTodo: true },
+      { value: "15 hrs/wk", label: "Avg. Saved on Upwork" },
+      { value: "20+", label: "GTM & AI Tool Stack" },
+      { value: "4+ yrs", label: "Data & Automation" },
     ],
   },
 
-  // Section 7: Testimonials
+  // Section 7: Testimonials (auto-hidden until real client quotes are added)
   testimonials: {
     eyebrow: "Testimonials",
     heading: {
@@ -669,35 +633,7 @@ export const siteContent: PortfolioContent = {
     description: "What clients say about working together.",
     buttonLabel: "",
     buttonUrl: "",
-    items: [
-      {
-        id: "test-1",
-        quote:
-          "Daniel completely re-engineered our outbound flow. We went from burning domains with zero replies to booking 15-20 enterprise calls every month like clockwork.",
-        author: "Alex Morgan",
-        role: "Founder & CEO",
-        company: "CloudScale Inc.",
-        isPlaceholderTodo: true,
-      },
-      {
-        id: "test-2",
-        quote:
-          "The Clay enrichment waterfalls Daniel built saved our SDR team over 25 hours every single week. Our data accuracy jumped to over 90% immediately.",
-        author: "Sarah Chen",
-        role: "Head of Growth",
-        company: "RevPilot",
-        isPlaceholderTodo: true,
-      },
-      {
-        id: "test-3",
-        quote:
-          "Working with UPBYNATURE felt like having an elite GTM engineering team in-house. Fast execution, clean documentation, and zero fluff.",
-        author: "Marcus Vance",
-        role: "Managing Director",
-        company: "Apex Strategy Group",
-        isPlaceholderTodo: true,
-      },
-    ],
+    items: [],
   },
 
   // Work Page Header
@@ -721,7 +657,7 @@ export const siteContent: PortfolioContent = {
     subheading:
       "Stop wasting hours on manual prospecting and burned domains. Let's engineer an automated, scalable pipeline that books qualified meetings while you sleep.",
     ctaPrimary: { label: "Book a free discovery call", href: "https://calendly.com/upbynature/discovery-call" },
-    emailLabel: "daniel@upbynature.com",
+    emailLabel: "upbynature@gmail.com",
   },
 
   // Section 9: Contact
@@ -737,26 +673,25 @@ export const siteContent: PortfolioContent = {
     channels: [
       {
         name: "Email",
-        handle: "daniel@upbynature.com", // TODO: Replace with your actual contact email
-        url: "mailto:daniel@upbynature.com", // TODO: Replace with your actual contact email
+        handle: "upbynature@gmail.com",
+        url: "mailto:upbynature@gmail.com",
         type: "email",
-        description: "Direct inbox — replies within 24 hours",
+        description: "Direct inbox — upbynature@gmail.com",
       },
       {
         name: "WhatsApp",
-        handle: "+1 (555) 019-2834", // TODO: Replace with your actual WhatsApp business number
-        url: "https://wa.me/15550192834", // TODO: Replace with your actual WhatsApp link
+        handle: "", // TODO: Confirm country code and add wa.me link if desired (PDF lists 07062123971)
+        url: "",
         type: "whatsapp",
         description: "Quick chat & voice notes",
         isPlaceholderTodo: true,
       },
       {
         name: "LinkedIn",
-        handle: "daniel-gtm", // TODO: Replace with your LinkedIn profile
-        url: "https://linkedin.com/in/daniel-gtm", // TODO: Replace with your LinkedIn URL
+        handle: "great-obuzome-73a71a3b5",
+        url: "https://www.linkedin.com/in/great-obuzome-73a71a3b5",
         type: "linkedin",
         description: "Connect & direct message",
-        isPlaceholderTodo: true,
       },
       {
         name: "X",
@@ -764,7 +699,6 @@ export const siteContent: PortfolioContent = {
         url: "https://x.com/upbynature", // TODO: Replace with your X URL
         type: "x",
         description: "Build updates & DMs",
-        isPlaceholderTodo: true,
       },
       {
         name: "Fiverr",
@@ -772,20 +706,19 @@ export const siteContent: PortfolioContent = {
         url: "https://fiverr.com/upbynature", // TODO: Replace with your Fiverr profile URL
         type: "fiverr",
         description: "Escrow orders & verified reviews",
-        isPlaceholderTodo: true,
       },
       {
         name: "Upwork",
-        handle: "daniel-upbynature", // TODO: Replace with your Upwork profile URL
-        url: "https://www.upwork.com/freelancers/~TODO", // TODO: Replace with your Upwork profile URL
+        handle: "", // TODO: Replace with your Upwork handle
+        url: "", // TODO: Replace with your real Upwork profile URL
         type: "upwork",
         description: "Enterprise contracts & milestones",
         isPlaceholderTodo: true,
       },
       {
         name: "Discord",
-        handle: "upbynature#0001", // TODO: Replace with your Discord username / server link
-        url: "https://discord.gg/TODO", // TODO: Replace with your Discord server or user invite
+        handle: "", // TODO: Replace with your Discord username / server link
+        url: "", // TODO: Replace with your real Discord invite URL
         type: "discord",
         description: "Community & async chat",
         isPlaceholderTodo: true,

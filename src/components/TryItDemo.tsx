@@ -23,7 +23,7 @@ import { tryItContent, generateSampleEnrichment, EnrichedRow } from "@/data/tryI
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
-export function TryItDemo() {
+export function TryItDemo({ embedded = false }: { embedded?: boolean }) {
   const shouldReduceMotion = useReducedMotion();
   const [inputValue, setInputValue] = useState("Acme Corp");
   const [isEnriching, setIsEnriching] = useState(false);
@@ -97,19 +97,9 @@ export function TryItDemo() {
     startSimulation(example);
   };
 
-  return (
-    <section
-      id="try-it"
-      className="w-full bg-[#F7F1DB] text-[#050409] py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden"
-      style={{
-        backgroundImage:
-          "radial-gradient(circle, rgba(31, 70, 51, 0.08) 1px, transparent 1px)",
-        backgroundSize: "28px 28px",
-      }}
-      aria-label="Try it demo: Waterfall enrichment simulation"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
+  const inner = (
+    <>
+      {!embedded && (
         <SectionHeader
           theme="light"
           eyebrow={tryItContent.header.eyebrow}
@@ -118,9 +108,10 @@ export function TryItDemo() {
           description={tryItContent.header.description}
           bottomSpacing="mb-10 md:mb-12"
         />
+      )}
 
-        {/* Centered Cream Input Card */}
-        <div className="bg-white/85 backdrop-blur-md rounded-[24px] p-6 sm:p-8 border border-[#1F4633]/15 shadow-sm max-w-4xl mx-auto mb-10">
+      {/* Centered Cream Input Card */}
+      <div className={`${embedded ? "bg-[#FAF6E9]" : "bg-white/85 backdrop-blur-md"} rounded-[24px] p-6 sm:p-8 border border-[#1F4633]/15 shadow-sm max-w-4xl mx-auto mb-8`}>
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-center gap-3">
             <div className="relative w-full flex-1">
               <input
@@ -128,7 +119,7 @@ export function TryItDemo() {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="e.g. Acme Corp, Horizon Labs, Nexus AI..."
-                className="w-full bg-[#F7F1DB]/50 border border-[#1F4633]/20 rounded-full px-5 py-3.5 text-sm text-[#050409] font-medium placeholder:text-[#050409]/40 focus:outline-none focus:border-[#1F4633] focus:ring-2 focus:ring-[#1F4633]/20 transition-all"
+                className="w-full bg-[#F7F1DB]/50 border border-[#1F4633]/20 rounded-full px-5 py-3.5 text-sm text-[#050409] font-medium placeholder:text-[#050409]/55 focus:outline-none focus:border-[#1F4633] focus:ring-2 focus:ring-[#1F4633]/20 transition-all"
                 disabled={isEnriching}
                 aria-label="Enter company name to simulate waterfall enrichment"
               />
@@ -426,12 +417,12 @@ export function TryItDemo() {
           </div>
 
           {/* Bottom Disclaimer Row */}
-          <div className="bg-[#FAF6E9]/40 px-5 py-2.5 border-t border-[#1F4633]/10 flex items-center justify-between text-[11px] text-[#050409]/60">
+          <div className="bg-[#FAF6E9]/40 px-5 py-2.5 border-t border-[#1F4633]/10 flex items-center justify-between text-[11px] text-[#050409]/70">
             <div className="flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 text-[#1F4633]" />
               <span>{tryItContent.disclaimer}</span>
             </div>
-            <span className="hidden sm:inline font-mono text-[10px] text-[#050409]/45">
+            <span className="hidden sm:inline font-mono text-[10px] text-[#050409]/65">
               Client-side simulated waterfall
             </span>
           </div>
@@ -471,7 +462,29 @@ export function TryItDemo() {
             </motion.div>
           )}
         </AnimatePresence>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className="w-full bg-[#F7F1DB] text-[#050409] rounded-2xl p-5 sm:p-8 border border-white/10 shadow-2xl">
+        {inner}
       </div>
+    );
+  }
+
+  return (
+    <section
+      id="try-it"
+      className="w-full bg-[#F7F1DB] text-[#050409] py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden"
+      style={{
+        backgroundImage:
+          "radial-gradient(circle, rgba(31, 70, 51, 0.08) 1px, transparent 1px)",
+        backgroundSize: "28px 28px",
+      }}
+      aria-label="Try it demo: Waterfall enrichment simulation"
+    >
+      <div className="max-w-7xl mx-auto">{inner}</div>
     </section>
   );
 }

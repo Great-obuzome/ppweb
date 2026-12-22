@@ -29,14 +29,14 @@ export function LiveHeroCard() {
     booked: 7,
   });
 
-  const [nextId, setNextId] = useState(142);
+  const nextIdRef = React.useRef(142);
 
   useEffect(() => {
     const interval = setInterval(() => {
+      const currentId = nextIdRef.current;
+      nextIdRef.current = currentId >= 999 ? 100 : currentId + 1;
+
       setLeads((prev) => {
-        // Step 1: Remove lead that completed stage 2
-        // Step 2: Advance remaining leads to next stage
-        // Step 3: Add new lead at stage 0 (max 3 visible)
         const updated = prev
           .filter((l) => l.stage < 2)
           .map((l) => ({
@@ -45,27 +45,25 @@ export function LiveHeroCard() {
           }));
 
         const newLead: LeadItem = {
-          id: nextId,
-          code: `Lead 0${nextId}`,
-          avatar: `L${nextId % 10}`,
+          id: currentId,
+          code: `Lead 0${currentId}`,
+          avatar: `L${currentId % 10}`,
           stage: 0,
         };
 
         return [...updated, newLead].slice(-3);
       });
 
-      // Tick counters up
+      // Realistic funnel ratio counters (only a share of enriched leads score & book)
       setCounters((c) => ({
         enriched: c.enriched + 1,
-        scored: c.scored + 1,
-        booked: c.booked + 1,
+        scored: currentId % 2 === 0 ? c.scored + 1 : c.scored,
+        booked: currentId % 6 === 0 ? c.booked + 1 : c.booked,
       }));
-
-      setNextId((id) => (id >= 999 ? 100 : id + 1));
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [nextId]);
+  }, []);
 
   return (
     <motion.div
@@ -95,7 +93,7 @@ export function LiveHeroCard() {
           </span>
           <span className="text-[11px] font-bold tracking-tight text-[#050409]">Pipeline, live</span>
         </div>
-        <span className="text-[9px] font-semibold tracking-wider uppercase text-[#050409]/45">Sample data</span>
+        <span className="text-[9px] font-semibold tracking-wider uppercase text-[#050409]/65">Sample data</span>
       </div>
 
       {/* Three Columns: Enriched, Scored, Meeting booked */}

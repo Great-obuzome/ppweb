@@ -4,7 +4,7 @@ import { siteContent } from "@/data/content";
 function generateMailto(to: string, name: string, need: string, message: string) {
   const subject = encodeURIComponent(`Project inquiry${need ? `: ${need}` : ""} - ${name || "Portfolio Visitor"}`);
   const body = encodeURIComponent(
-    `Hi Daniel,\n\nName: ${name || ""}\nNeed: ${need || ""}\n\n${message || ""}\n`
+    `Hi Great,\n\nName: ${name || ""}\nNeed: ${need || ""}\n\n${message || ""}\n`
   );
   return `mailto:${to}?subject=${subject}&body=${body}`;
 }
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, message: "Message received." });
     }
 
-    // 2. Validate required inputs
+    // 2. Validate required inputs and reasonable length caps
     if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json(
         { success: false, error: "Please enter your name." },
@@ -28,9 +28,23 @@ export async function POST(request: Request) {
       );
     }
 
+    if (name.trim().length > 120) {
+      return NextResponse.json(
+        { success: false, error: "Name must be 120 characters or fewer." },
+        { status: 400 }
+      );
+    }
+
     if (!email || typeof email !== "string" || !email.trim()) {
       return NextResponse.json(
         { success: false, error: "Please enter your email." },
+        { status: 400 }
+      );
+    }
+
+    if (email.trim().length > 254) {
+      return NextResponse.json(
+        { success: false, error: "Email address is too long." },
         { status: 400 }
       );
     }
@@ -50,9 +64,18 @@ export async function POST(request: Request) {
       );
     }
 
+    if (message.trim().length > 4000) {
+      return NextResponse.json(
+        { success: false, error: "Message must be 4,000 characters or fewer." },
+        { status: 400 }
+      );
+    }
+
+    const safeNeed = typeof need === "string" ? need.trim().slice(0, 120) : "Not specified";
+
     const resendApiKey = process.env.RESEND_API_KEY;
     const formspreeKey = process.env.FORMSPREE_KEY;
-    const destinationEmail = process.env.CONTACT_EMAIL || siteContent.brand.email || "daniel@upbynature.com";
+    const destinationEmail = process.env.CONTACT_EMAIL || siteContent.brand.email || "upbynature@gmail.com";
 
     // 3. Dispatch to Resend if configured
     if (resendApiKey) {
@@ -67,8 +90,8 @@ export async function POST(request: Request) {
             from: process.env.RESEND_FROM || "Portfolio Contact <onboarding@resend.dev>",
             to: [destinationEmail],
             reply_to: email.trim(),
-            subject: `Portfolio Inquiry: ${need || "General"} from ${name.trim()}`,
-            text: `Name: ${name.trim()}\nEmail: ${email.trim()}\nNeed: ${need || "Not specified"}\n\nMessage:\n${message.trim()}`,
+            subject: `Portfolio Inquiry: ${safeNeed || "General"} from ${name.trim()}`,
+            text: `Name: ${name.trim()}\nEmail: ${email.trim()}\nNeed: ${safeNeed}\n\nMessage:\n${message.trim()}`,
           }),
         });
 
@@ -111,7 +134,7 @@ export async function POST(request: Request) {
           body: JSON.stringify({
             name: name.trim(),
             email: email.trim(),
-            need: need || "Not specified",
+            need: safeNeed,
             message: message.trim(),
           }),
         });
@@ -141,13 +164,13 @@ export async function POST(request: Request) {
       }
     }
 
-    // 5. Friendly fallback when no external API credentials are set in environment variables
+    // 5. Friendly fallback when no external email provider is configured (never leak env var names)
     return NextResponse.json(
       {
         success: false,
         missingConfig: true,
-        error: "Email delivery API service is not yet configured in environment variables (RESEND_API_KEY or FORMSPREE_KEY).",
-        fallbackMailto: generateMailto(destinationEmail, name, need, message),
+        error: "Direct form submission is temporarily unavailable. Please send your message using your email client below.",
+        fallbackMailto: generateMailto(destinationEmail, name.trim(), safeNeed, message.trim()),
       },
       { status: 200 }
     );

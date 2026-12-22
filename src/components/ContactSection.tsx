@@ -127,9 +127,9 @@ export function ContactSection() {
     } catch (err: any) {
       setApiError("A network error occurred while sending your message.");
       setFallbackMailto(
-        `mailto:${contact.channels.find((c) => c.type === "email")?.handle || "daniel@upbynature.com"}?subject=${encodeURIComponent(
+        `mailto:${contact.channels.find((c) => c.type === "email")?.handle || "upbynature@gmail.com"}?subject=${encodeURIComponent(
           `Project inquiry: ${need}`
-        )}&body=${encodeURIComponent(`Hi Daniel,\n\nName: ${name}\n\n${message}`)}`
+        )}&body=${encodeURIComponent(`Hi Great,\n\nName: ${name}\n\n${message}`)}`
       );
     } finally {
       setIsSubmitting(false);
@@ -149,33 +149,43 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="w-full py-20 md:py-28 px-6 bg-[#F7F1DB] relative">
-      <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
+    <section
+      id="contact"
+      data-nav-theme="dark"
+      className="w-full py-20 md:py-24 px-6 bg-[#1F4633] text-[#F7F1DB] relative overflow-hidden"
+    >
+      {/* Subtle decorative rings matching the former Final CTA band */}
+      <div className="absolute -right-24 -bottom-24 w-96 h-96 rounded-full border border-white/10 pointer-events-none" />
+      <div className="absolute -left-20 -top-20 w-80 h-80 rounded-full border border-white/10 pointer-events-none" />
+
+      <div className="max-w-6xl mx-auto relative z-10">
+        {/* Unified CTA + Contact Header */}
         <SectionHeader
           eyebrow={contact.eyebrow}
           split={contact.heading}
-          description={contact.description}
+          description="Stop wasting hours on manual prospecting and burned domains. Book a free discovery call or send a message below."
           buttonLabel={contact.buttonLabel}
           buttonUrl={contact.buttonUrl}
           buttonExternal={true}
-          theme="light"
-          bottomSpacing="mb-14 md:mb-16"
+          theme="dark"
+          bottomSpacing="mb-12 md:mb-14"
         />
 
         {/* Bento Grid: 2 Columns on Desktop, Stacked on Mobile */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* LEFT COLUMN: Pill rows with icons for 7 channels */}
+          {/* LEFT COLUMN: Pill rows with icons for active channels */}
           <div className="lg:col-span-5 flex flex-col gap-3">
             <div className="flex items-center gap-2 mb-1 px-1">
-              <span className="w-2 h-2 rounded-full bg-[#1F4633] animate-pulse" />
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#1F4633]">
-                Channels & Profiles
+              <span className="w-2 h-2 rounded-full bg-[#8DBF9F]" aria-hidden="true" />
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#8DBF9F]">
+                Direct Channels
               </span>
             </div>
 
             <div className="flex flex-col gap-2.5">
-              {contact.channels.map((channel) => {
+              {contact.channels
+                .filter((channel) => Boolean(channel.url && channel.url.trim()))
+                .map((channel) => {
                 const isMail = channel.type === "email";
                 const isExternal = !isMail;
 
@@ -185,32 +195,27 @@ export function ContactSection() {
                     href={channel.url}
                     target={isExternal ? "_blank" : undefined}
                     rel={isExternal ? "noopener noreferrer" : undefined}
-                    className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white/70 hover:bg-white border border-[#1F4633]/15 hover:border-[#1F4633]/35 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 select-none"
+                    className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] border border-[#F7F1DB]/15 hover:border-[#8DBF9F]/60 shadow-sm transition-all duration-200 hover:-translate-y-0.5 select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       {/* Icon circle */}
-                      <div className="w-10 h-10 rounded-xl bg-[#1F4633]/10 text-[#1F4633] flex items-center justify-center shrink-0 group-hover:bg-[#1F4633] group-hover:text-[#F7F1DB] transition-colors duration-200">
+                      <div className="w-10 h-10 rounded-xl bg-[#F7F1DB]/12 text-[#F7F1DB] flex items-center justify-center shrink-0 group-hover:bg-[#F7F1DB] group-hover:text-[#1F4633] transition-colors duration-200">
                         <ChannelIcon type={channel.type} />
                       </div>
 
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-[#050409] tracking-tight">
+                          <span className="text-sm font-bold text-[#F7F1DB] tracking-tight">
                             {channel.name}
                           </span>
-                          {channel.isPlaceholderTodo && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1F4633]/10 text-[#1F4633]/80 font-medium">
-                              TODO
-                            </span>
-                          )}
                         </div>
-                        <span className="text-xs text-[#050409]/60 truncate mt-0.5">
+                        <span className="text-xs text-[#F7F1DB]/75 truncate mt-0.5">
                           {channel.description || channel.handle}
                         </span>
                       </div>
                     </div>
 
-                    <div className="w-7 h-7 rounded-full bg-black/5 flex items-center justify-center shrink-0 group-hover:bg-[#1F4633] text-[#050409]/50 group-hover:text-[#F7F1DB] transition-all ml-3">
+                    <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center shrink-0 group-hover:bg-[#F7F1DB] text-[#F7F1DB]/80 group-hover:text-[#1F4633] transition-all ml-3">
                       <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
                   </a>
@@ -264,7 +269,7 @@ export function ContactSection() {
                     <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#1F4633]">
                       Direct Inquiry Form
                     </span>
-                    <span className="text-xs text-[#050409]/50 font-medium">
+                    <span className="text-xs text-[#050409]/65 font-medium">
                       Replies within 24h
                     </span>
                   </div>
@@ -301,7 +306,7 @@ export function ContactSection() {
                         if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                       }}
                       placeholder="e.g. Alex Rivera"
-                      className={`w-full px-4 py-3 rounded-xl bg-white/85 text-[#050409] placeholder:text-[#050409]/35 text-sm transition-all focus:outline-none focus:ring-2 border ${
+                      className={`w-full px-4 py-3 rounded-xl bg-white/85 text-[#050409] placeholder:text-[#050409]/50 text-sm transition-all focus:outline-none focus:ring-2 border ${
                         errors.name
                           ? "border-red-500/80 focus:ring-red-500/30"
                           : "border-[#1F4633]/20 focus:border-[#1F4633] focus:ring-[#1F4633]/20"
@@ -332,7 +337,7 @@ export function ContactSection() {
                         if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                       }}
                       placeholder="alex@company.com"
-                      className={`w-full px-4 py-3 rounded-xl bg-white/85 text-[#050409] placeholder:text-[#050409]/35 text-sm transition-all focus:outline-none focus:ring-2 border ${
+                      className={`w-full px-4 py-3 rounded-xl bg-white/85 text-[#050409] placeholder:text-[#050409]/50 text-sm transition-all focus:outline-none focus:ring-2 border ${
                         errors.email
                           ? "border-red-500/80 focus:ring-red-500/30"
                           : "border-[#1F4633]/20 focus:border-[#1F4633] focus:ring-[#1F4633]/20"
@@ -393,7 +398,7 @@ export function ContactSection() {
                         if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
                       }}
                       placeholder="Briefly describe what you're trying to solve or build..."
-                      className={`w-full px-4 py-3 rounded-xl bg-white/85 text-[#050409] placeholder:text-[#050409]/35 text-sm transition-all focus:outline-none focus:ring-2 border resize-y ${
+                      className={`w-full px-4 py-3 rounded-xl bg-white/85 text-[#050409] placeholder:text-[#050409]/50 text-sm transition-all focus:outline-none focus:ring-2 border resize-y ${
                         errors.message
                           ? "border-red-500/80 focus:ring-red-500/30"
                           : "border-[#1F4633]/20 focus:border-[#1F4633] focus:ring-[#1F4633]/20"
@@ -456,8 +461,8 @@ export function ContactSection() {
                       )}
                     </button>
 
-                    <span className="text-[11px] text-[#050409]/50 text-center sm:text-right">
-                      No spam • Encrypted submission
+                    <span className="text-[11px] text-[#050409]/65 text-center sm:text-right">
+                      No spam • Replies go straight to my inbox
                     </span>
                   </div>
                 </form>

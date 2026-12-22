@@ -7,14 +7,20 @@ import { SectionHeader } from "./SectionHeader";
 
 export function Testimonials() {
   const { testimonials } = siteContent;
+  const realItems = testimonials.items.filter((item) => !item.isPlaceholderTodo);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  // Hide Testimonials section entirely until real client reviews are added
+  if (realItems.length === 0) {
+    return null;
+  }
+
   const prev = () => {
-    setActiveIndex((current) => (current === 0 ? testimonials.items.length - 1 : current - 1));
+    setActiveIndex((current) => (current === 0 ? realItems.length - 1 : current - 1));
   };
 
   const next = () => {
-    setActiveIndex((current) => (current === testimonials.items.length - 1 ? 0 : current + 1));
+    setActiveIndex((current) => (current === realItems.length - 1 ? 0 : current + 1));
   };
 
   return (
@@ -48,7 +54,7 @@ export function Testimonials() {
 
       {/* Testimonials Grid / Carousel View */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {testimonials.items.map((item: TestimonialItem, idx: number) => {
+        {realItems.map((item: TestimonialItem, idx: number) => {
           const isFeatured = idx === activeIndex;
           return (
             <div

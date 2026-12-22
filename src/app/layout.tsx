@@ -13,9 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "UPBYNATURE — Daniel | GTM Engineer & Outbound Automation",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://upbynature.com"),
+  title: "UPBYNATURE — Great Obuzome | AI Automation & GTM Engineer",
   description:
-    "GTM engineer building lead generation, enrichment, and outbound automation systems for startups, agencies, and small businesses using Clay, n8n, AI agents, and custom workflows.",
+    "AI Automation & GTM Engineer helping logistics, freight, and B2B teams generate qualified opportunities, automate sales workflows, and eliminate manual ops using Clay, n8n, Claude, Apollo, and HubSpot.",
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -36,12 +37,26 @@ export const metadata: Metadata = {
     "AI agents",
     "UPBYNATURE",
   ],
-  authors: [{ name: "Daniel", url: "https://upbynature.com" }],
+  authors: [{ name: "Great Obuzome", url: "https://ppweb-flax.vercel.app/" }],
   openGraph: {
-    title: "UPBYNATURE — Daniel | GTM Engineer",
+    title: "UPBYNATURE — Great Obuzome | AI Automation & GTM Engineer",
     description: "I build the systems that fill your pipeline.",
     siteName: "UPBYNATURE",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "UPBYNATURE — Great Obuzome | AI Automation & GTM Engineer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "UPBYNATURE — Great Obuzome | AI Automation & GTM Engineer",
+    description: "I build the systems that fill your pipeline.",
+    images: ["/og-image.png"],
   },
 };
 

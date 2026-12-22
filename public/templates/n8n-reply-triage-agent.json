@@ -1,0 +1,108 @@
+{
+  "name": "GTM Outbound Reply Triage & Draft Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "outbound-reply",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "reply-webhook",
+      "name": "Sequencer Reply Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body || $input.first().json;\nconst text = String(raw.reply_text || '').trim();\nconst lower = text.toLowerCase();\n\n// Fast deterministic pre-filter to avoid wasting LLM tokens on OOO/unsubscribes\nconst isOOO = /out of office|auto-reply|on vacation|returning on/.test(lower);\nconst isUnsub = /unsubscribe|remove me|stop emailing|take me off/.test(lower);\n\nreturn [{\n  json: {\n    leadEmail: raw.lead_email || '',\n    campaignName: raw.campaign_name || '',\n    replyText: text,\n    preClass: isUnsub ? 'UNSUBSCRIBE' : isOOO ? 'OOO' : 'NEEDS_LLM'\n  }\n}];"
+      },
+      "id": "reply-prefilter",
+      "name": "Pre-Filter OOO & Unsub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.preClass }}",
+              "value2": "NEEDS_LLM"
+            }
+          ]
+        }
+      },
+      "id": "reply-if-llm",
+      "name": "Needs LLM?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{$env.ANTHROPIC_API_KEY}}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-20250514\",\n  \"max_tokens\": 350,\n  \"messages\": [{\n    \"role\": \"user\",\n    \"content\": \"Classify this B2B cold email reply as JSON {intent: INTERESTED|OBJECTION|REFERRAL|NOT_INTERESTED, summary: string, draftReply: string}. Reply: {{ $json.replyText }}\"\n  }]\n}"
+      },
+      "id": "reply-claude",
+      "name": "Classify & Draft (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 220]
+    },
+    {
+      "parameters": {
+        "channel": "#outbound-replies",
+        "text": "=Reply from {{ $('Pre-Filter OOO & Unsub').first().json.leadEmail }}\nCampaign: {{ $('Pre-Filter OOO & Unsub').first().json.campaignName }}\nClassification: {{ $json.content[0].text }}"
+      },
+      "id": "reply-slack",
+      "name": "Alert AE in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1220, 220]
+    }
+  ],
+  "connections": {
+    "Sequencer Reply Webhook": {
+      "main": [[{ "node": "Pre-Filter OOO & Unsub", "type": "main", "index": 0 }]]
+    },
+    "Pre-Filter OOO & Unsub": {
+      "main": [[{ "node": "Needs LLM?", "type": "main", "index": 0 }]]
+    },
+    "Needs LLM?": {
+      "main": [
+        [{ "node": "Classify & Draft (Claude)", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Classify & Draft (Claude)": {
+      "main": [[{ "node": "Alert AE in Slack", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateBy": "UPBYNATURE (https://upbynature.com)",
+    "notes": "Set ANTHROPIC_API_KEY and Slack credentials before activating. Deterministic OOO/unsub pre-filter saves token spend."
+  }
+}

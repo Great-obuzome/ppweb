@@ -92,7 +92,7 @@ export function FeaturedCaseStudyCard() {
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#1F4633] text-[#8DBF9F] text-xs font-bold uppercase tracking-wider border border-[#8DBF9F]/30 shadow-2xs">
                   {category}
                 </span>
-                <span className="text-[11px] font-semibold tracking-wider uppercase text-[#F7F1DB]/40">
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-[#F7F1DB]/70">
                   Featured Case Study
                 </span>
               </div>
@@ -113,7 +113,7 @@ export function FeaturedCaseStudyCard() {
             {/* Tool Chips */}
             {activeTools.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-xs font-semibold text-[#F7F1DB]/50">Primary stack:</span>
+                <span className="text-xs font-semibold text-[#F7F1DB]/70">Primary stack:</span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {activeTools.map((tool) => (
                     <div
@@ -205,10 +205,7 @@ export function FeaturedCaseStudyCard() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-3 bg-[#0a110d] flex items-center justify-between text-xs text-[#F7F1DB]/70 border-t border-white/10">
-              <span className="text-[11px] font-mono text-[#F7F1DB]/50">
-                // Blur client names, emails and data in the recording.
-              </span>
+            <div className="p-3 bg-[#0a110d] flex items-center justify-end text-xs text-[#F7F1DB]/75 border-t border-white/10">
               <Link
                 href="/work/featured"
                 onClick={() => setIsPlayingVideo(false)}

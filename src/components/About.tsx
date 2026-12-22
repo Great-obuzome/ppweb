@@ -2,9 +2,10 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { siteContent, StatItem } from "@/data/content";
 import { SplitHeading } from "./SplitHeading";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
 
 export function About() {
   const { about } = siteContent;
@@ -28,7 +29,7 @@ export function About() {
               <div className="relative w-full h-full rounded-[24px] overflow-hidden bg-white shadow-lg border border-[#1F4633]/15 transition-transform duration-300 group-hover:scale-[1.01] motion-reduce:transform-none">
                 <Image
                   src={about.photoUrl}
-                  alt="Daniel, GTM engineer"
+                  alt="Great Obuzome, AI Automation & GTM engineer"
                   fill
                   sizes="(max-width: 640px) 280px, (max-width: 1024px) 320px, 400px"
                   priority={false}
@@ -39,7 +40,7 @@ export function About() {
 
               {/* Floating badge overlapping bottom-left corner of the photo */}
               <div className="absolute -bottom-3 -left-3 sm:-bottom-4 sm:-left-4 bg-white/95 backdrop-blur-md rounded-full px-4 py-2 border border-[#1F4633]/20 shadow-md flex items-center gap-2.5 z-20 transition-transform duration-200 group-hover:-translate-y-0.5">
-                <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-[#1F4633]" aria-hidden="true" />
                 <span className="text-xs font-semibold text-[#050409] tracking-tight whitespace-nowrap">
                   {about.badgeText}
                 </span>
@@ -57,7 +58,7 @@ export function About() {
               </span>
             </div>
 
-            {/* Heading: "Hi, I'm Daniel." */}
+            {/* Heading: "Hi, I'm Great Obuzome." */}
             <SplitHeading
               split={about.heading}
               className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-6 leading-tight"
@@ -68,30 +69,44 @@ export function About() {
               {about.bio}
             </p>
 
-            {/* 3 Stats Row (marked TODO in config for user replacement) */}
-            <div className="grid grid-cols-3 gap-6 sm:gap-10 pt-6 border-t border-[#1F4633]/15 w-full max-w-xl mb-8">
-              {about.stats.map((stat: StatItem, idx: number) => (
-                <div key={idx} className="flex flex-col">
-                  <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1F4633]">
-                    {stat.value}
-                  </div>
-                  <div className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#050409]/60 mt-1">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
+            {/* Stats Row (hidden until real verified numbers replace placeholders) */}
+            {about.stats.some((s) => !s.isPlaceholderTodo) && (
+              <div className="grid grid-cols-3 gap-6 sm:gap-10 pt-6 border-t border-[#1F4633]/15 w-full max-w-xl mb-8">
+                {about.stats
+                  .filter((s) => !s.isPlaceholderTodo)
+                  .map((stat: StatItem, idx: number) => (
+                    <div key={idx} className="flex flex-col">
+                      <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1F4633]">
+                        {stat.value}
+                      </div>
+                      <div className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#050409]/65 mt-1">
+                        {stat.label}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
 
-            {/* Text link "Book a free discovery call" in #1F4633 */}
-            <a
-              href={about.discoveryCallUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-bold tracking-wide text-[#1F4633] hover:text-[#153324] underline underline-offset-4 decoration-[#1F4633]/40 hover:decoration-[#1F4633] transition-colors"
-            >
-              <span>{about.discoveryCallText}</span>
-              <ArrowUpRight className="w-4 h-4 text-[#1F4633]" />
-            </a>
+            {/* CTAs: Discovery call + Resume / CV */}
+            <div className="flex flex-wrap items-center gap-5">
+              <a
+                href={about.discoveryCallUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-bold tracking-wide text-[#1F4633] hover:text-[#153324] underline underline-offset-4 decoration-[#1F4633]/40 hover:decoration-[#1F4633] transition-colors"
+              >
+                <span>{about.discoveryCallText}</span>
+                <ArrowUpRight className="w-4 h-4 text-[#1F4633]" />
+              </a>
+
+              <Link
+                href="/resume"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#1F4633] text-[#1F4633] hover:text-[#F7F1DB] border border-[#1F4633]/25 text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs"
+              >
+                <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>View Resume / CV</span>
+              </Link>
+            </div>
           </div>
 
         </div>

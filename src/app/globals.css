@@ -73,3 +73,19 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Subtle dark scrollbar for dark modals */
+.dark-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(141, 191, 159, 0.35) transparent;
+}
+.dark-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.dark-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(141, 191, 159, 0.35);
+  border-radius: 9999px;
+}

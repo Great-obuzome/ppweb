@@ -58,7 +58,7 @@ export function WorkingWith() {
   const currentLabel = isPlatformMode ? section2.platformsLabel : section2.clientsLabel;
 
   return (
-    <section className="w-full bg-[#050409] text-[#F7F1DB] min-h-[240px] md:min-h-[280px] py-14 border-y border-[#F7F1DB]/10 flex flex-col justify-center relative z-20 overflow-hidden">
+    <section data-nav-theme="dark" className="w-full bg-[#050409] text-[#F7F1DB] min-h-[240px] md:min-h-[280px] py-14 border-y border-[#F7F1DB]/10 flex flex-col justify-center relative z-20 overflow-hidden">
       {/* Section Label (Centered container matching max-w-6xl) */}
       <div className="max-w-6xl mx-auto w-full px-6 sm:px-12 mb-10 text-left">
         <SplitHeading

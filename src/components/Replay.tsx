@@ -23,9 +23,9 @@ import { replayData, ReplayNode, ReplayLeadState } from "@/data/replay";
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
-export function Replay() {
+export function Replay({ embedded = false }: { embedded?: boolean }) {
   const shouldReduceMotion = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-80px" });
 
   const [activeStep, setActiveStep] = useState(0);
@@ -91,6 +91,8 @@ export function Replay() {
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === " " || e.key === "Enter") {
+      // Do not hijack Enter/Space when a child button/control is focused
+      if (e.target !== e.currentTarget) return;
       e.preventDefault();
       handleTogglePlay();
     } else if (e.key === "ArrowRight") {
@@ -106,22 +108,9 @@ export function Replay() {
 
   const currentState: ReplayLeadState = leadStates[activeStep] || leadStates[0];
 
-  return (
-    <section
-      ref={sectionRef}
-      id="replay"
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      className="w-full bg-[#050409] text-[#F7F1DB] py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden focus:outline-none"
-      style={{
-        backgroundImage:
-          "radial-gradient(circle, rgba(247, 241, 219, 0.07) 1px, transparent 1px)",
-        backgroundSize: "28px 28px",
-      }}
-      aria-label="How it runs: Watch a lead become a meeting"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
+  const inner = (
+    <>
+      {!embedded && (
         <SectionHeader
           theme="dark"
           eyebrow={header.eyebrow}
@@ -130,6 +119,7 @@ export function Replay() {
           description={header.description}
           bottomSpacing="mb-10 md:mb-14"
         />
+      )}
 
         {/* DESKTOP TIMELINE (768px and up) */}
         <div className="hidden md:block relative mb-10 select-none">
@@ -172,7 +162,7 @@ export function Replay() {
                 <button
                   key={node.id}
                   onClick={() => handleStepClick(index)}
-                  className={`flex flex-col items-center text-center p-3.5 rounded-2xl transition-all duration-300 group cursor-pointer text-left relative focus:outline-none focus:ring-1 focus:ring-[#8DBF9F] ${
+                  className={`flex flex-col items-center text-center p-3.5 rounded-2xl transition-all duration-300 group cursor-pointer relative focus:outline-none focus:ring-1 focus:ring-[#8DBF9F] ${
                     isActive
                       ? "bg-[#0d1611] border-2 border-[#8DBF9F] shadow-[0_0_24px_rgba(141,191,159,0.30)] scale-[1.03]"
                       : isCompleted
@@ -218,7 +208,7 @@ export function Replay() {
                   {/* Step Number & Label */}
                   <span
                     className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${
-                      isActive ? "text-[#8DBF9F]" : "text-[#F7F1DB]/50"
+                      isActive ? "text-[#8DBF9F]" : "text-[#F7F1DB]/65"
                     }`}
                   >
                     0{node.stepNumber} · {node.toolName}
@@ -230,7 +220,7 @@ export function Replay() {
                   >
                     {node.label}
                   </h4>
-                  <p className="text-[11px] leading-[1.35] text-[#F7F1DB]/55 line-clamp-2">
+                  <p className="text-[11px] leading-[1.35] text-[#F7F1DB]/70 line-clamp-2">
                     {node.shortDesc}
                   </p>
                 </button>
@@ -320,10 +310,10 @@ export function Replay() {
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#F7F1DB]/40">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#F7F1DB]/65">
                 Step 0{activeStep + 1} of 06
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[#F7F1DB]/50">
+              <span className="text-[10px] font-semibold uppercase tracking-wider bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[#F7F1DB]/70">
                 Sample data
               </span>
             </div>
@@ -620,7 +610,7 @@ export function Replay() {
 
           {/* Right: Speed Toggle (1x / 5x / 20x) */}
           <div className="flex items-center gap-1 bg-black/40 p-1 rounded-full border border-white/10">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#F7F1DB]/40 px-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#F7F1DB]/65 px-2">
               Speed:
             </span>
             {([1, 5, 20] as const).map((s) => (
@@ -630,7 +620,7 @@ export function Replay() {
                 className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
                   speed === s
                     ? "bg-[#8DBF9F] text-[#050409]"
-                    : "text-[#F7F1DB]/60 hover:text-[#F7F1DB]"
+                    : "text-[#F7F1DB]/65 hover:text-[#F7F1DB]"
                 }`}
                 aria-label={`Set playback speed to ${s}x`}
               >
@@ -639,7 +629,38 @@ export function Replay() {
             ))}
           </div>
         </div>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div
+        ref={sectionRef}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        className="w-full focus:outline-none"
+      >
+        {inner}
       </div>
+    );
+  }
+
+  return (
+    <section
+      ref={sectionRef}
+      id="replay"
+      data-nav-theme="dark"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="w-full bg-[#050409] text-[#F7F1DB] py-20 sm:py-28 px-4 sm:px-6 relative overflow-hidden focus:outline-none"
+      style={{
+        backgroundImage:
+          "radial-gradient(circle, rgba(247, 241, 219, 0.07) 1px, transparent 1px)",
+        backgroundSize: "28px 28px",
+      }}
+      aria-label="How it runs: Watch a lead become a meeting"
+    >
+      <div className="max-w-7xl mx-auto">{inner}</div>
     </section>
   );
 }
