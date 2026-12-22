@@ -10,7 +10,18 @@ interface PlatformCardProps {
 }
 
 function PlatformCard({ platform, isDuplicate = false }: PlatformCardProps) {
-  const isXPlatform = platform.name === "X" || platform.name === "X (Twitter)";
+  const key = platform.name.toLowerCase();
+  const isXPlatform = key === "x" || key === "x (twitter)";
+
+  // Optical height normalization so all marks share the same visual weight (~40% larger than original)
+  // while keeping the container height uniform so every caption aligns on one baseline.
+  const sizeClass = isXPlatform
+    ? "h-[32px] md:h-[38px]"
+    : key.includes("upwork")
+      ? "h-[40px] md:h-[48px]"
+      : key.includes("discord")
+        ? "h-[28px] md:h-[34px]"
+        : "h-[30px] md:h-[36px]";
 
   return (
     <a
@@ -22,30 +33,17 @@ function PlatformCard({ platform, isDuplicate = false }: PlatformCardProps) {
       aria-hidden={isDuplicate ? true : undefined}
       className="group flex flex-col items-center justify-center text-center transition-transform duration-200 hover:scale-[1.04]"
     >
-      {/* Logo container */}
-      <div className="h-[40px] md:h-[48px] w-full max-w-[160px] flex items-center justify-center mb-3">
-        {isXPlatform ? (
-          <div className="inline-flex items-center gap-2.5">
-            <img
-              src={platform.logo}
-              alt=""
-              className="h-[22px] md:h-[26px] w-auto object-contain transition-all duration-200 filter brightness-0 invert opacity-85 group-hover:opacity-100"
-            />
-            <span className="text-[20px] md:text-[24px] font-bold tracking-tight text-white/85 group-hover:text-white transition-colors leading-none select-none">
-              X
-            </span>
-          </div>
-        ) : (
-          <img
-            src={platform.logo}
-            alt={isDuplicate ? "" : platform.accessibleLabel}
-            className="max-h-full max-w-full w-auto object-contain transition-all duration-200 filter brightness-0 invert opacity-85 group-hover:opacity-100"
-          />
-        )}
+      {/* Uniform logo container height so captions sit on a single horizontal baseline */}
+      <div className="flex items-center justify-center h-[56px] md:h-[64px] mb-3.5 shrink-0">
+        <img
+          src={platform.logo}
+          alt={isDuplicate ? "" : platform.accessibleLabel}
+          className={`${sizeClass} w-auto max-w-none object-contain transition-all duration-200 filter brightness-0 invert opacity-90 group-hover:opacity-100`}
+        />
       </div>
 
-      {/* Caption underneath */}
-      <span className="text-xs text-white/50 font-normal tracking-normal group-hover:text-white/75 transition-colors whitespace-nowrap">
+      {/* Caption underneath (larger and brighter for easy reading) */}
+      <span className="text-[14px] md:text-[15px] text-white/80 font-medium tracking-normal group-hover:text-white transition-colors whitespace-nowrap">
         {platform.caption}
       </span>
     </a>
@@ -65,7 +63,7 @@ export function WorkingWith() {
           as="h2"
           theme="dark"
           split={currentLabel}
-          className="text-lg sm:text-[20px] font-medium tracking-tight"
+          className="text-[24px] sm:text-[28px] font-medium tracking-tight"
         />
       </div>
 

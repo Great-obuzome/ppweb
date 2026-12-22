@@ -31,11 +31,10 @@ function ChannelIcon({ type }: { type: ContactChannel["type"] }) {
         </svg>
       );
     case "fiverr":
+      // Official Fiverr "fi" ligature mark extracted from /public/platforms/fiverr.svg
       return (
-        <svg {...iconProps} viewBox="0 0 24 24">
-          <circle cx="16.5" cy="5.5" r="1.5" />
-          <path d="M15.5 8h-2.2c-.8 0-1.3.5-1.3 1.3v1.7h3.5v2.5h-3.5V20H9.5v-6.5H7.5V11h2V9.2C9.5 6.9 11 5.5 13.3 5.5h2.2V8z" />
-          <circle cx="19.5" cy="18.5" r="1.5" />
+        <svg {...iconProps} viewBox="-3 -1 29 31" preserveAspectRatio="xMidYMid meet">
+          <path d="M3.67 28.409h6.472V14.027H16.3V28.41h6.432V8.708H10.142V7.487c0-1.34.947-2.167 2.447-2.167h3.71V0h-4.775C6.827 0 3.67 2.877 3.67 7.092v1.616H0v5.32h3.67z" />
         </svg>
       );
     case "upwork":

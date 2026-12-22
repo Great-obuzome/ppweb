@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useInView } from "framer-motion";
 import {
   ArrowRight,
   ArrowDownRight,
@@ -21,6 +21,108 @@ import {
 import { siteContent, ServiceItem, ToolItem } from "@/data/content";
 import { ToolIcon } from "./ToolIcon";
 import { SectionHeader } from "./SectionHeader";
+
+const LEAD_ROWS = [
+  { initials: "JD", role: "VP Sales", nameW: "w-20", subW: "w-12" },
+  { initials: "SK", role: "Head of Growth", nameW: "w-16", subW: "w-10" },
+  { initials: "AL", role: "Founder & CEO", nameW: "w-14", subW: "w-8" },
+];
+
+function LeadListVisual() {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.35 });
+  const shouldReduceMotion = useReducedMotion();
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    if (!isInView || shouldReduceMotion) return;
+
+    let interval: ReturnType<typeof setInterval> | undefined;
+    // Start rotating highlight after the 3 rows finish sliding in (~0.65s)
+    const startDelay = setTimeout(() => {
+      interval = setInterval(() => {
+        setActiveIdx((prev) => (prev + 1) % LEAD_ROWS.length);
+      }, 1200);
+    }, 650);
+
+    return () => {
+      clearTimeout(startDelay);
+      if (interval) clearInterval(interval);
+    };
+  }, [isInView, shouldReduceMotion]);
+
+  return (
+    <div
+      ref={ref}
+      className="my-5 p-3 rounded-xl bg-white/45 border border-[#1F4633]/10 space-y-2"
+    >
+      {LEAD_ROWS.map((row, rowIdx) => {
+        const isActive = activeIdx === rowIdx;
+        return (
+          <motion.div
+            key={row.initials}
+            initial={shouldReduceMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: -14 }}
+            animate={
+              shouldReduceMotion || isInView
+                ? { opacity: 1, x: 0 }
+                : { opacity: 0, x: -14 }
+            }
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.35,
+              delay: shouldReduceMotion ? 0 : rowIdx * 0.15,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className={`flex items-center justify-between p-2 rounded-lg border transition-all duration-300 ease-out motion-reduce:transform-none motion-reduce:transition-none ${
+              isActive
+                ? "bg-white border-[#1F4633]/35 shadow-sm -translate-y-0.5"
+                : "bg-white/55 border-[#1F4633]/[0.08] translate-y-0"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <div
+                className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 transition-colors duration-300 ${
+                  isActive
+                    ? "bg-[#1F4633] text-[#F7F1DB]"
+                    : "bg-[#1F4633]/12 text-[#1F4633]"
+                }`}
+              >
+                {row.initials}
+              </div>
+              <div className="space-y-1">
+                <div
+                  className={`${row.nameW} h-2 rounded-full transition-colors duration-300 ${
+                    isActive ? "bg-[#050409]/85" : "bg-[#050409]/55"
+                  }`}
+                />
+                <div
+                  className={`${row.subW} h-1.5 rounded-full transition-colors duration-300 ${
+                    isActive ? "bg-[#050409]/35" : "bg-[#050409]/22"
+                  }`}
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
+                  isActive ? "bg-[#1F4633]" : "bg-[#1F4633]/35"
+                }`}
+              />
+              <span
+                className={`text-[10px] transition-colors duration-300 whitespace-nowrap ${
+                  isActive
+                    ? "font-semibold text-[#1F4633]"
+                    : "font-medium text-[#050409]/65"
+                }`}
+              >
+                {row.role}
+              </span>
+            </div>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
 
 export function Services() {
   const { services, tools } = siteContent;
@@ -256,61 +358,7 @@ export function Services() {
                 </p>
 
                 {/* MIDDLE MINI VISUALS */}
-                {idx === 0 && (
-                  /* Visual 1: B2B Lead list building - Three stacked mini lead rows */
-                  <div className="my-5 p-3 rounded-xl bg-white/45 border border-[#1F4633]/10 space-y-2">
-                    {/* Top Row - Lightly Highlighted */}
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-white border border-[#1F4633]/25 shadow-2xs">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-[#1F4633] text-[#F7F1DB] text-[10px] font-bold flex items-center justify-center shrink-0">
-                          JD
-                        </div>
-                        <div className="space-y-1">
-                          <div className="w-20 h-2 bg-[#050409]/80 rounded-full" />
-                          <div className="w-12 h-1.5 bg-[#050409]/30 rounded-full" />
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]" />
-                        <span className="text-[10px] font-semibold text-[#1F4633]">VP Sales</span>
-                      </div>
-                    </div>
-
-                    {/* Row 2 */}
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-white/60 border border-[#1F4633]/[0.08]">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-[#1F4633]/15 text-[#1F4633] text-[10px] font-bold flex items-center justify-center shrink-0">
-                          SK
-                        </div>
-                        <div className="space-y-1">
-                          <div className="w-16 h-2 bg-[#050409]/60 rounded-full" />
-                          <div className="w-10 h-1.5 bg-[#050409]/25 rounded-full" />
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]/60" />
-                        <span className="text-[10px] font-medium text-[#050409]/70">Head of Growth</span>
-                      </div>
-                    </div>
-
-                    {/* Row 3 */}
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-white/40 border border-[#1F4633]/[0.05]">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-[#1F4633]/10 text-[#1F4633] text-[10px] font-bold flex items-center justify-center shrink-0">
-                          AL
-                        </div>
-                        <div className="space-y-1">
-                          <div className="w-14 h-2 bg-[#050409]/50 rounded-full" />
-                          <div className="w-8 h-1.5 bg-[#050409]/20 rounded-full" />
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F4633]/40" />
-                        <span className="text-[10px] font-medium text-[#050409]/65">Founder & CEO</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {idx === 0 && <LeadListVisual />}
 
                 {idx === 1 && (
                   /* Visual 2: Cold outbound launch - 3 envelope / inbox icons with rotating highlight */

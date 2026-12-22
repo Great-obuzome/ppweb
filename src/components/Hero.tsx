@@ -243,12 +243,12 @@ export function Hero() {
     const mobile = isMobileRef.current;
     const count = activeCountRef.current;
 
-    // 1. Headline split (0.8–1.6s) and close-up (2.6–3.8s)
-    // Shift whole headline gently upward as subheadline reveals (after 3.5s) so copy block stays centered
-    const openT = easeInOutCubic(clamp01((elapsed - 0.8) / 0.8));
-    const closeT = easeInOutCubic(clamp01((elapsed - 2.6) / 1.2));
+    // 1. Headline split (0.56–1.12s) and close-up (1.82–2.66s) — ~30% faster
+    // Shift whole headline gently upward as subheadline reveals (after 2.45s) so copy block stays centered
+    const openT = easeInOutCubic(clamp01((elapsed - 0.56) / 0.56));
+    const closeT = easeInOutCubic(clamp01((elapsed - 1.82) / 0.84));
     const gap = gapOffset * (openT - closeT);
-    const settleLiftT = easeInOutCubic(clamp01((elapsed - 3.3) / 0.6));
+    const settleLiftT = easeInOutCubic(clamp01((elapsed - 2.31) / 0.42));
     const settleShift = (mobile ? -36 : -40) * settleLiftT;
 
     if (line1Ref.current) {
@@ -258,22 +258,22 @@ export function Hero() {
       line2Ref.current.style.transform = `translate3d(0, ${gap + settleShift}px, 0)`;
     }
 
-    // 2. Thin ellipse track fades in as cards spread into the ring (2.6–3.6s)
-    const ellipseOpacity = easeOutCubic(clamp01((elapsed - 2.6) / 1.0)) * 0.18;
+    // 2. Thin ellipse track fades in as cards spread into the ring (1.82–2.52s)
+    const ellipseOpacity = easeOutCubic(clamp01((elapsed - 1.82) / 0.7)) * 0.18;
     if (ellipseRef.current) {
       ellipseRef.current.style.opacity = String(ellipseOpacity);
     }
 
-    // 3. Tool cards: row stagger (1.1–2.5s) -> spread into ellipse (2.6–3.8s) -> continuous slow orbit
-    const spreadT = easeInOutCubic(clamp01((elapsed - 2.6) / 1.2));
-    const staggerSpan = count > 1 ? 1.4 / (count - 1) : 0;
+    // 3. Tool cards: row stagger (0.77–1.75s) -> spread into ellipse (1.82–2.66s) -> continuous rotation
+    const spreadT = easeInOutCubic(clamp01((elapsed - 1.82) / 0.84));
+    const staggerSpan = count > 1 ? 0.98 / (count - 1) : 0;
 
     for (let i = 0; i < count; i++) {
       const el = cardRefs.current[i];
       if (!el) continue;
 
-      const appearStart = 1.1 + i * staggerSpan;
-      const appearT = easeOutCubic(clamp01((elapsed - appearStart) / 0.28));
+      const appearStart = 0.77 + i * staggerSpan;
+      const appearT = easeOutCubic(clamp01((elapsed - appearStart) / 0.22));
 
       // Row coordinate inside the gap
       let rowX = 0;
@@ -310,8 +310,8 @@ export function Hero() {
       el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale})`;
     }
 
-    // 4. After 3.5s: subheadline, "See my work" link, bottom cards, and connector lines fade in
-    const revealT = easeOutCubic(clamp01((elapsed - 3.5) / 0.6));
+    // 4. After ~2.45s: subheadline, "See my work" link, bottom cards, and connector lines fade in
+    const revealT = easeOutCubic(clamp01((elapsed - 2.45) / 0.45));
     const revealTransform = `translate3d(0, ${(1 - revealT) * 10}px, 0)`;
 
     if (subBlockRef.current) {
@@ -341,12 +341,12 @@ export function Hero() {
 
     let rafId = 0;
     const startTime = performance.now();
-    // Slow continuous clockwise turn (~114 seconds per full orbit)
-    const radPerSec = (Math.PI * 2) / 114;
+    // ~30% faster continuous clockwise turn (~80 seconds per full orbit)
+    const radPerSec = (Math.PI * 2) / 80;
 
     const tick = (now: number) => {
       const elapsed = (now - startTime) / 1000;
-      const orbitAngle = elapsed > 3.8 ? (elapsed - 3.8) * radPerSec : 0;
+      const orbitAngle = elapsed > 2.66 ? (elapsed - 2.66) * radPerSec : 0;
       applyFrame(elapsed, orbitAngle);
       rafId = requestAnimationFrame(tick);
     };
