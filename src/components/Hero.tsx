@@ -127,13 +127,13 @@ export function Hero() {
     if (mobile) {
       const tileSize = vw < 390 ? 34 : 38;
       const rx = Math.min(vw * 0.43, 188);
-      const ry = Math.min(vw * 0.37, 152);
+      const ry = Math.min(vw * 0.4, 166);
       setDims({
         rx,
         ry,
         tileSize,
-        gapOffset: 42,
-        rowWidth: Math.min(vw - 60, 250),
+        gapOffset: 64,
+        rowWidth: Math.min(vw - 64, 240),
       });
     } else {
       // Available vertical height inside viewport below navbar (~74px)
@@ -245,12 +245,17 @@ export function Hero() {
     const mobile = isMobileRef.current;
     const count = activeCountRef.current;
 
-    // 1. Headline split (0.56–1.12s) and close-up (1.82–2.66s) — ~30% faster
-    // Role line fades in with the headline at the start and moves with line 1 so they never collide.
-    // On desktop, shift copy slightly upward as subheadline reveals; on mobile, subheadline sits below the ring so headline stays dead-center.
+    // 1. Headline split and close-up
+    // Desktop stays unchanged (0.56–1.12s open, 1.82–2.66s close).
+    // Mobile opens first (0.35–0.85s) to full gap BEFORE any logo appears, keeps logos inside
+    // while visible, fades them out at the row, fades them in on the ring, then closes lines (2.05–2.55s).
     const roleFadeT = easeOutCubic(clamp01(elapsed / 0.45));
-    const openT = easeInOutCubic(clamp01((elapsed - 0.56) / 0.56));
-    const closeT = easeInOutCubic(clamp01((elapsed - 1.82) / 0.84));
+    const openT = mobile
+      ? easeInOutCubic(clamp01((elapsed - 0.35) / 0.5))
+      : easeInOutCubic(clamp01((elapsed - 0.56) / 0.56));
+    const closeT = mobile
+      ? easeInOutCubic(clamp01((elapsed - 2.05) / 0.5))
+      : easeInOutCubic(clamp01((elapsed - 1.82) / 0.84));
     const gap = gapOffset * (openT - closeT);
     const settleLiftT = easeInOutCubic(clamp01((elapsed - 2.31) / 0.42));
     const settleShift = mobile ? 0 : -28 * settleLiftT;
@@ -266,39 +271,45 @@ export function Hero() {
       line2Ref.current.style.transform = `translate3d(0, ${gap + settleShift}px, 0)`;
     }
 
-    // 2. Thin ellipse track fades in as cards spread into the ring (1.82–2.52s)
-    const ellipseOpacity = easeOutCubic(clamp01((elapsed - 1.82) / 0.7)) * 0.18;
+    // 2. Thin ellipse track fades in as cards move/appear on the ring
+    const ellipseOpacity = mobile
+      ? easeOutCubic(clamp01((elapsed - 1.98) / 0.5)) * 0.18
+      : easeOutCubic(clamp01((elapsed - 1.82) / 0.7)) * 0.18;
     if (ellipseRef.current) {
       ellipseRef.current.style.opacity = String(ellipseOpacity);
     }
 
-    // 3. Tool cards: row stagger (0.77–1.75s) -> spread into ellipse (1.82–2.66s) -> continuous rotation
+    // 3. Tool cards
     const spreadT = easeInOutCubic(clamp01((elapsed - 1.82) / 0.84));
-    const staggerSpan = count > 1 ? 0.98 / (count - 1) : 0;
+    const staggerSpan = mobile
+      ? count > 1
+        ? 0.65 / (count - 1)
+        : 0
+      : count > 1
+        ? 0.98 / (count - 1)
+        : 0;
+
+    // On mobile, compute the exact center seam between line 1 and line 2 relative to ring center
+    // so both logo rows sit perfectly centered inside the headline gap on every phone width.
+    let mobileSeamY = 22;
+    if (mobile && ringAnchorRef.current && line1Ref.current) {
+      const copyParent = line1Ref.current.closest("div");
+      if (copyParent) {
+        const ringH = ringAnchorRef.current.offsetHeight;
+        const copyTop = copyParent.offsetTop;
+        const h1 = line1Ref.current.closest("h1");
+        if (h1) {
+          mobileSeamY = copyTop + h1.offsetTop + line1Ref.current.offsetHeight - ringH / 2;
+        }
+      }
+    }
+
+    const mobileRowOutT = easeInOutCubic(clamp01((elapsed - 1.72) / 0.24));
+    const mobileRingInStart = 2.0;
 
     for (let i = 0; i < count; i++) {
       const el = cardRefs.current[i];
       if (!el) continue;
-
-      const appearStart = 0.77 + i * staggerSpan;
-      const appearT = easeOutCubic(clamp01((elapsed - appearStart) / 0.22));
-
-      // Row coordinate inside the gap
-      let rowX = 0;
-      let rowY = 0;
-      if (mobile) {
-        // Neat 2 rows of 5 inside mobile gap so no card clips horizontally
-        const perRow = 5;
-        const col = i % perRow;
-        const row = Math.floor(i / perRow);
-        const colSpacing = rowWidth / (perRow - 1);
-        rowX = -rowWidth / 2 + col * colSpacing;
-        rowY = (row - 0.5) * 34;
-      } else {
-        const colSpacing = count > 1 ? rowWidth / (count - 1) : 0;
-        rowX = -rowWidth / 2 + i * colSpacing;
-        rowY = 0;
-      }
 
       // Target ellipse position (starts evenly spaced, then orbits smoothly upright)
       const baseAngle = (i / count) * Math.PI * 2 - Math.PI / 2;
@@ -306,16 +317,50 @@ export function Hero() {
       const ellX = rx * Math.cos(angle);
       const ellY = ry * Math.sin(angle);
 
-      const x = rowX + (ellX - rowX) * spreadT;
-      const y = rowY + (ellY - rowY) * spreadT;
+      if (mobile) {
+        // Neat 2 rows of 5 centered on exact seam between headline lines
+        const perRow = 5;
+        const col = i % perRow;
+        const row = Math.floor(i / perRow);
+        const colSpacing = rowWidth / (perRow - 1);
+        const rowSpacing = dimsRef.current.tileSize * 0.8 + 10; // tile (scaled 0.8) + 10px gap
+        const rowX = -rowWidth / 2 + col * colSpacing;
+        const rowY = mobileSeamY + (row - 0.5) * rowSpacing;
 
-      // Subtle compact scale while seated in row, full crisp size on the ring
-      const rowScale = mobile ? 0.8 : 0.82;
-      const targetScale = rowScale + (1 - rowScale) * spreadT;
-      const scale = (0.72 + 0.28 * appearT) * targetScale;
+        if (elapsed < 1.98) {
+          // Phase A: Appear strictly inside opened gap, then fade out right at the row position (never crossing text)
+          const appearStart = 0.88 + i * staggerSpan;
+          const appearT = easeOutCubic(clamp01((elapsed - appearStart) / 0.2));
+          const opacity = appearT * (1 - mobileRowOutT);
+          const scale = (0.76 + 0.24 * appearT) * 0.8;
+          el.style.opacity = String(opacity);
+          el.style.transform = `translate3d(${rowX}px, ${rowY}px, 0) translate(-50%, -50%) scale(${scale})`;
+        } else {
+          // Phase B: Fade in directly at final ellipse ring positions (never crosses text!)
+          const ringInStart = mobileRingInStart + i * 0.032;
+          const ringInT = easeOutCubic(clamp01((elapsed - ringInStart) / 0.28));
+          const scale = 0.82 + 0.18 * ringInT;
+          el.style.opacity = String(ringInT);
+          el.style.transform = `translate3d(${ellX}px, ${ellY}px, 0) translate(-50%, -50%) scale(${scale})`;
+        }
+      } else {
+        // Desktop animation unchanged
+        const appearStart = 0.77 + i * staggerSpan;
+        const appearT = easeOutCubic(clamp01((elapsed - appearStart) / 0.22));
+        const colSpacing = count > 1 ? rowWidth / (count - 1) : 0;
+        const rowX = -rowWidth / 2 + i * colSpacing;
+        const rowY = 0;
 
-      el.style.opacity = String(appearT);
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale})`;
+        const x = rowX + (ellX - rowX) * spreadT;
+        const y = rowY + (ellY - rowY) * spreadT;
+
+        const rowScale = 0.82;
+        const targetScale = rowScale + (1 - rowScale) * spreadT;
+        const scale = (0.72 + 0.28 * appearT) * targetScale;
+
+        el.style.opacity = String(appearT);
+        el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale})`;
+      }
     }
 
     // 4. After ~2.45s: subheadline, "See my work" link, bottom cards, and connector lines fade in
@@ -497,7 +542,7 @@ export function Hero() {
             {/* Role line — Geist Mono eyebrow for crisp technical contrast above Inter Tight headline */}
             <p
               ref={roleRef}
-              className="font-mono font-medium uppercase text-[#1F4633] tracking-[0.16em] leading-[1.35] mb-3 md:mb-3.5 text-[11.5px] min-[390px]:text-[12px] md:text-[13.5px] will-change-transform"
+              className="font-mono font-medium uppercase text-[#1F4633] tracking-[0.16em] leading-[1.35] mb-4 md:mb-3.5 text-[11.5px] min-[390px]:text-[12px] md:text-[13.5px] will-change-transform"
               style={{
                 opacity: shouldReduceMotion ? 1 : 0,
               }}
@@ -547,13 +592,22 @@ export function Hero() {
                 {hero.subline}
               </p>
 
-              <Link
-                href={hero.ctaSecondary.href}
-                className="group inline-flex items-center gap-1.5 mt-4 text-[14.5px] font-medium text-[#1F4633] hover:text-[#050409] underline underline-offset-[5px] decoration-[#1F4633]/35 hover:decoration-[#050409] transition-colors"
-              >
-                <span>{hero.ctaSecondary.label}</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
+              <div className="flex items-center justify-center gap-6 mt-4">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center justify-center min-h-[42px] px-6 rounded-full bg-[#1F4633] hover:bg-[#153324] text-[#F7F1DB] text-[14px] font-medium whitespace-nowrap shadow-sm transition-colors active:scale-95"
+                >
+                  About me
+                </Link>
+
+                <Link
+                  href={hero.ctaSecondary.href}
+                  className="group inline-flex items-center gap-1.5 text-[14.5px] font-medium text-[#1F4633] hover:text-[#050409] underline underline-offset-[5px] decoration-[#1F4633]/35 hover:decoration-[#050409] whitespace-nowrap transition-colors"
+                >
+                  <span>{hero.ctaSecondary.label}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
