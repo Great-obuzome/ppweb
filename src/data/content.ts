@@ -206,7 +206,7 @@ export interface PortfolioContent {
 
 export const siteContent: PortfolioContent = {
   brand: {
-    name: "TGI",
+    name: "Great Obuzome",
     tagline: "AI Automation & GTM Engineering",
     creator: "Great Obuzome",
     role: "AI Automation & GTM Engineer",

@@ -102,7 +102,7 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "templateBy": "TGI (https://ppweb-flax.vercel.app)",
+    "templateBy": "Great Obuzome (https://ppweb-flax.vercel.app)",
     "notes": "Set ANTHROPIC_API_KEY and Slack credentials before activating. Deterministic OOO/unsub pre-filter saves token spend."
   }
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter_Tight, Geist_Mono, Inter } from "next/font/google";
+import { Inter_Tight, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -13,15 +13,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const interBrand = Inter({
-  variable: "--font-inter-brand",
-  subsets: ["latin"],
-  weight: ["900"],
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ppweb-flax.vercel.app"),
-  title: "TGI — Great Obuzome | AI Automation & GTM Engineer",
+  title: "Great Obuzome | AI Automation & GTM Engineer",
   description:
     "AI Automation & GTM Engineer helping logistics, freight, and B2B teams generate qualified opportunities, automate sales workflows, and eliminate manual ops using Clay, n8n, Claude, Apollo, and HubSpot.",
   icons: {
@@ -42,26 +36,25 @@ export const metadata: Metadata = {
     "lead generation",
     "outbound automation",
     "AI agents",
-    "TGI",
   ],
   authors: [{ name: "Great Obuzome", url: "https://ppweb-flax.vercel.app/" }],
   openGraph: {
-    title: "TGI — Great Obuzome | AI Automation & GTM Engineer",
+    title: "Great Obuzome | AI Automation & GTM Engineer",
     description: "I build the systems that fill your pipeline.",
-    siteName: "TGI",
+    siteName: "Great Obuzome",
     type: "website",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "TGI — Great Obuzome | AI Automation & GTM Engineer",
+        alt: "Great Obuzome | AI Automation & GTM Engineer",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TGI — Great Obuzome | AI Automation & GTM Engineer",
+    title: "Great Obuzome | AI Automation & GTM Engineer",
     description: "I build the systems that fill your pipeline.",
     images: ["/og-image.png"],
   },
@@ -73,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${interTight.variable} ${geistMono.variable} ${interBrand.variable} scroll-smooth`}>
+    <html lang="en" className={`${interTight.variable} ${geistMono.variable} scroll-smooth`}>
       <body className="min-h-screen bg-[#F7F1DB] text-[#050409] font-sans antialiased selection:bg-[#1F4633] selection:text-[#F7F1DB]">
         {children}
       </body>

@@ -10,7 +10,7 @@ import { Navbar } from "@/components/Navbar";
 import { FinalCtaAndFooter } from "@/components/FinalCtaAndFooter";
 
 export const metadata = {
-  title: `${featuredCaseStudy.title || "Featured Case Study"} | TGI`,
+  title: `${featuredCaseStudy.title || "Featured Case Study"} | Great Obuzome`,
   description: featuredCaseStudy.summary || "In-depth case study walkthrough and architecture.",
 };
 

@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { siteContent } from "@/data/content";
 
 export const metadata = {
-  title: `About ${siteContent.brand.creator} | ${siteContent.brand.name}`,
+  title: `About ${siteContent.brand.creator}`,
   description: siteContent.about.bio,
 };
 

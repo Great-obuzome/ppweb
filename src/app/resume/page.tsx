@@ -9,7 +9,7 @@ import { Footer } from "@/components/Footer";
 import { PrintResumeButton } from "@/components/PrintResumeButton";
 
 export const metadata = {
-  title: `Resume & CV — ${siteContent.brand.creator} | ${siteContent.brand.name}`,
+  title: `Resume & CV — ${siteContent.brand.creator}`,
   description: resumeData.summary,
 };
 
@@ -62,7 +62,7 @@ export default function ResumePage() {
                 {resumeData.headline}
               </p>
               <p className="text-xs text-[#050409]/65 mt-1">
-                {brand.name} · {brand.location} · {brand.availability}
+                {brand.location} · {brand.availability}
               </p>
             </div>
 

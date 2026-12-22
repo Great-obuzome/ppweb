@@ -114,7 +114,7 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "templateBy": "TGI (https://ppweb-flax.vercel.app)",
+    "templateBy": "Great Obuzome (https://ppweb-flax.vercel.app)",
     "notes": "Replace https://api.example.com/v1/enrich and Slack credentials before activating."
   }
 }
