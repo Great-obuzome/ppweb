@@ -76,7 +76,7 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "templateBy": "UPBYNATURE (https://upbynature.com)",
+    "templateBy": "TGI (https://ppweb-flax.vercel.app)",
     "notes": "Connect your HubSpot/Salesforce upsert node after Normalize Schema and set AUDIT_SHEET_ID."
   }
 }

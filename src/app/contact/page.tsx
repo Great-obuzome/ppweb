@@ -6,7 +6,7 @@ import { siteContent } from "@/data/content";
 
 export const metadata = {
   title: `Contact | ${siteContent.brand.name}`,
-  description: "Book a free discovery call or send a direct inquiry.",
+  description: "Book a call or send a direct inquiry.",
 };
 
 export default function ContactPage() {

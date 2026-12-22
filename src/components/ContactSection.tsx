@@ -126,7 +126,7 @@ export function ContactSection() {
     } catch (err: any) {
       setApiError("A network error occurred while sending your message.");
       setFallbackMailto(
-        `mailto:${contact.channels.find((c) => c.type === "email")?.handle || "upbynature@gmail.com"}?subject=${encodeURIComponent(
+        `mailto:${contact.channels.find((c) => c.type === "email")?.handle || "greatobuzzz@gmail.com"}?subject=${encodeURIComponent(
           `Project inquiry: ${need}`
         )}&body=${encodeURIComponent(`Hi Great,\n\nName: ${name}\n\n${message}`)}`
       );
@@ -162,7 +162,7 @@ export function ContactSection() {
         <SectionHeader
           eyebrow={contact.eyebrow}
           split={contact.heading}
-          description="Stop wasting hours on manual prospecting and burned domains. Book a free discovery call or send a message below."
+          description="Stop wasting hours on manual prospecting and burned domains. Send a message or book a time below."
           buttonLabel={contact.buttonLabel}
           buttonUrl={contact.buttonUrl}
           buttonExternal={true}

@@ -1,6 +1,6 @@
 # Cold Outbound Infrastructure & DNS Checklist
 
-Built by UPBYNATURE (https://upbynature.com)
+Built by TGI (https://ppweb-flax.vercel.app)
 
 Use this checklist before sending a single cold email from a new outbound workspace.
 

@@ -75,7 +75,7 @@ export async function POST(request: Request) {
 
     const resendApiKey = process.env.RESEND_API_KEY;
     const formspreeKey = process.env.FORMSPREE_KEY;
-    const destinationEmail = process.env.CONTACT_EMAIL || siteContent.brand.email || "upbynature@gmail.com";
+    const destinationEmail = process.env.CONTACT_EMAIL || siteContent.brand.email || "greatobuzzz@gmail.com";
 
     // 3. Dispatch to Resend if configured
     if (resendApiKey) {

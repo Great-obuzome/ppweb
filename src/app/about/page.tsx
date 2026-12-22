@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6E8] text-[#050409]">
+    <div className="min-h-screen flex flex-col bg-[#F7F1DB] text-[#050409]">
       <Navbar />
       <main className="flex-1">
         <About />

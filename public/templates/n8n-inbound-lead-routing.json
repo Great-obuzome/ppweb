@@ -114,7 +114,7 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "templateBy": "UPBYNATURE (https://upbynature.com)",
+    "templateBy": "TGI (https://ppweb-flax.vercel.app)",
     "notes": "Replace https://api.example.com/v1/enrich and Slack credentials before activating."
   }
 }

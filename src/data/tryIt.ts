@@ -118,7 +118,7 @@ export const tryItContent = {
   completion: {
     title: "Want this on your own list?",
     description: "I build custom waterfall tables, AI scrapers, and outbound engines tailored to your exact TAM.",
-    buttonLabel: "Book a discovery call",
-    buttonUrl: "https://calendly.com/upbynature/discovery-call",
+    buttonLabel: "Work with me",
+    buttonUrl: "/contact", // TODO: Replace with your actual Calendly / Cal.com link
   },
 };

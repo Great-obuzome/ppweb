@@ -9,7 +9,6 @@ import { ToolIcon } from "./ToolIcon";
 import { ProjectSchematic } from "./ProjectSchematic";
 import {
   X,
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -351,33 +350,19 @@ export function CaseStudyModal({
           </div>
         </div>
 
-        {/* FOOTER BAR: Book a discovery call, See all projects, Prev/Next navigation */}
-        <div className="relative z-10 px-6 sm:px-8 py-4 border-t border-white/[0.08] bg-[#050409]/95 flex flex-col sm:flex-row items-center justify-between gap-4">
-          
-          {/* Action CTAs */}
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
-            <a
-              href={siteContent.brand.calendlyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-6 py-2.5 rounded-full bg-[#F7F1DB] hover:bg-white text-[#1F4633] text-xs font-bold uppercase tracking-[0.14em] transition-all duration-200 shadow-sm flex items-center gap-1.5 active:scale-95"
-            >
-              <span>Book a discovery call</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-
-            <Link
-              href="/work"
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-full border border-white/20 hover:border-white/50 text-[#F7F1DB] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
-            >
-              See all projects
-            </Link>
-          </div>
+        {/* FOOTER BAR: See all projects, Counter & Prev/Next navigation */}
+        <div className="relative z-10 px-6 sm:px-8 py-4 border-t border-white/[0.08] bg-[#050409]/95 flex items-center justify-between gap-4">
+          <Link
+            href="/work"
+            onClick={onClose}
+            className="px-5 py-2.5 rounded-full border border-white/20 hover:border-white/50 text-[#F7F1DB] text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+          >
+            See all projects
+          </Link>
 
           {/* Prev/Next arrows & Counter */}
           <div className="flex items-center gap-3">
-            <span className="text-xs font-mono text-[#F7F1DB]/70">
+            <span className="text-xs font-mono text-[#F7F1DB]/70 tabular-nums">
               {currentIndex + 1} / {total}
             </span>
             <div className="flex items-center gap-1.5">

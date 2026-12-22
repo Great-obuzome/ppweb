@@ -10,7 +10,7 @@ import { Navbar } from "@/components/Navbar";
 import { FinalCtaAndFooter } from "@/components/FinalCtaAndFooter";
 
 export const metadata = {
-  title: `${featuredCaseStudy.title || "Featured Case Study"} | UPBYNATURE`,
+  title: `${featuredCaseStudy.title || "Featured Case Study"} | TGI`,
   description: featuredCaseStudy.summary || "In-depth case study walkthrough and architecture.",
 };
 
@@ -263,16 +263,14 @@ export default function FeaturedWorkPage() {
             Ready to build a system like this?
           </h2>
           <p className="text-sm text-[#050409]/70 max-w-md mx-auto">
-            Book a 30-minute discovery call to map out your outbound architecture and Clay waterfall.
+            Book a 30-minute call to map out your outbound architecture and Clay waterfall.
           </p>
           <a
             href={siteContent.brand.calendlyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#050409] hover:bg-[#1F4633] text-[#F7F1DB] text-xs font-bold uppercase tracking-wider transition-all duration-200 active:scale-95 shadow-md"
           >
             <Calendar className="w-4 h-4" />
-            <span>Book a discovery call</span>
+            <span>Work with me</span>
           </a>
         </div>
         </>

@@ -102,7 +102,7 @@
     "executionOrder": "v1"
   },
   "meta": {
-    "templateBy": "UPBYNATURE (https://upbynature.com)",
+    "templateBy": "TGI (https://ppweb-flax.vercel.app)",
     "notes": "Set ANTHROPIC_API_KEY and Slack credentials before activating. Deterministic OOO/unsub pre-filter saves token spend."
   }
 }

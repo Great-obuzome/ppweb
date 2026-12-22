@@ -71,7 +71,7 @@ export function Navbar() {
       {/* Floating Translucent Glass Navbar */}
       <header className="fixed top-0 left-0 right-0 z-50 w-full pt-3.5 pb-2.5 sm:pt-4 sm:pb-3 pointer-events-none transition-colors duration-200">
         <div className="w-full max-w-[1380px] mx-auto px-5 sm:px-8 flex items-center justify-between gap-4 select-none">
-          {/* Left: Monogram + UPBYNATURE wordmark (folds smoothly into monogram on scroll) */}
+          {/* Left: Monogram + TGI wordmark (folds smoothly into monogram on scroll) */}
           <div className="flex-1 pointer-events-auto flex items-center min-w-0">
             <Link
               href="/"
@@ -110,7 +110,7 @@ export function Navbar() {
                 }}
               >
                 <span
-                  className={`text-[15px] sm:text-[16px] font-semibold tracking-[0.22em] uppercase whitespace-nowrap transition-colors duration-200 ${
+                  className={`font-serif-brand text-[21px] sm:text-[23px] font-semibold tracking-[0.12em] uppercase leading-none whitespace-nowrap transition-colors duration-200 ${
                     isDark
                       ? "text-[#F7F1DB] group-hover:text-white"
                       : "text-[#050409] group-hover:text-[#1F4633]"

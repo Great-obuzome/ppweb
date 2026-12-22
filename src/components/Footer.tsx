@@ -10,7 +10,7 @@ export function Footer() {
   return (
     <footer data-nav-theme="dark" className="w-full bg-[#050409] text-[#F7F1DB] py-14 px-6 border-t border-[#F7F1DB]/10">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-        {/* Brand Lockup [Icon] [UPBYNATURE] & Tagline */}
+        {/* Brand Lockup [Icon] [TGI] & Tagline */}
         <div className="flex flex-col items-center md:items-start text-center md:text-left">
           <Link
             href="/"
@@ -32,7 +32,7 @@ export function Footer() {
               }}
               aria-hidden="true"
             />
-            <span className="text-base font-bold tracking-[0.25em] uppercase text-[#F7F1DB] group-hover:text-white transition-colors">
+            <span className="font-serif-brand text-[22px] sm:text-[24px] font-semibold tracking-[0.12em] uppercase leading-none text-[#F7F1DB] group-hover:text-white transition-colors">
               {brand.name}
             </span>
           </Link>
@@ -57,32 +57,38 @@ export function Footer() {
           </Link>
         </div>
 
-        {/* Social Links (LinkedIn, X, Fiverr) */}
+        {/* Social Links (LinkedIn, X, Fiverr — hides entries with empty URL) */}
         <div className="flex items-center gap-6 text-xs font-bold uppercase tracking-[0.15em] text-[#F7F1DB]/80">
-          <a
-            href={brand.socials.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors"
-          >
-            LinkedIn
-          </a>
-          <a
-            href={brand.socials.twitter}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors"
-          >
-            X / Twitter
-          </a>
-          <a
-            href={brand.socials.fiverr}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors"
-          >
-            Fiverr
-          </a>
+          {brand.socials.linkedin && (
+            <a
+              href={brand.socials.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              LinkedIn
+            </a>
+          )}
+          {brand.socials.twitter && (
+            <a
+              href={brand.socials.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              X / Twitter
+            </a>
+          )}
+          {brand.socials.fiverr && (
+            <a
+              href={brand.socials.fiverr}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              Fiverr
+            </a>
+          )}
         </div>
       </div>
 

@@ -84,7 +84,7 @@ export const resumeData = {
       role: "GTM Engineer",
       company: "Spectra",
       period: "August 2026 – Present",
-      location: "London Area, United Kingdom",
+      location: "Remote (Working Worldwide)",
       highlights: [
         "Developed outbound and pipeline systems tailored for B2B logistics and freight clients.",
         "Created targeted prospect lists and decision-maker databases, enriching and qualifying leads for multiple clients.",
@@ -96,7 +96,7 @@ export const resumeData = {
       role: "AI Automation Specialist",
       company: "Upwork",
       period: "August 2023 – Present",
-      location: "London Area, United Kingdom",
+      location: "Remote (Working Worldwide)",
       highlights: [
         "Automated repetitive reporting and data-handling tasks for international clients, saving an average of 15 hours/week.",
         "Cleaned and transformed messy datasets and delivered dashboards and management reports.",

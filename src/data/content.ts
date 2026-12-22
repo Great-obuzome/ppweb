@@ -206,14 +206,14 @@ export interface PortfolioContent {
 
 export const siteContent: PortfolioContent = {
   brand: {
-    name: "UPBYNATURE",
+    name: "TGI",
     tagline: "AI Automation & GTM Engineering",
     creator: "Great Obuzome",
     role: "AI Automation & GTM Engineer",
-    location: "London Area, United Kingdom",
+    location: "Africa (Working Worldwide)",
     availability: "Available for retainers & projects",
-    calendlyUrl: "https://calendly.com/upbynature/discovery-call", // TODO: Replace with your actual Calendly / Cal.com link
-    email: "upbynature@gmail.com",
+    calendlyUrl: "/contact", // TODO: Replace with your actual Calendly / Cal.com link
+    email: "greatobuzzz@gmail.com",
     socials: {
       linkedin: "https://www.linkedin.com/in/great-obuzome-73a71a3b5",
       twitter: "https://x.com/upbynature", // TODO: Confirm or replace with your X/Twitter URL
@@ -230,8 +230,8 @@ export const siteContent: PortfolioContent = {
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
     ],
-    ctaSecondary: { label: "Book a call", href: "https://calendly.com/upbynature/discovery-call" },
-    ctaPrimary: { label: "Work with me", href: "https://calendly.com/upbynature/discovery-call" },
+    ctaSecondary: { label: "Book a call", href: "/contact" },
+    ctaPrimary: { label: "Work with me", href: "/contact" },
   },
 
   hero: {
@@ -240,7 +240,7 @@ export const siteContent: PortfolioContent = {
       accent: "that fill your pipeline.",
     },
     subline: "Outbound and follow-up systems that help logistics, freight and B2B teams book more calls.",
-    ctaPrimary: { label: "Book a free discovery call", href: "https://calendly.com/upbynature/discovery-call" },
+    ctaPrimary: { label: "Work with me", href: "/contact" },
     ctaSecondary: { label: "See my work", href: "/work" },
     builtWithLabel: "Built with",
     worksWithLabel: "Works with your stack",
@@ -564,7 +564,7 @@ export const siteContent: PortfolioContent = {
     },
     description: "A simple, repeatable process from first call to a pipeline that runs on its own.",
     buttonLabel: "Book a call",
-    buttonUrl: "https://calendly.com/upbynature/discovery-call",
+    buttonUrl: "/contact",
     steps: [
       {
         step: "01",
@@ -611,12 +611,12 @@ export const siteContent: PortfolioContent = {
       lead: "Hi, I'm",
       accent: "Great.",
     },
-    bio: "I'm Great Obuzome, an AI automation and GTM engineer based in the London Area with a background in data analytics. I help logistics and freight companies, B2B startups, and agencies generate qualified opportunities, automate sales workflows, and eliminate repetitive manual work using Clay, n8n, Apollo, HubSpot, and AI agents.",
-    photoUrl: "/images/daniel.webp",
-    photoFallback: "/images/daniel.jpg",
+    bio: "I'm Great Obuzome, an AI automation and GTM engineer based in Africa, working with clients worldwide, with a background in data analytics. I help logistics and freight companies, B2B startups, and agencies generate qualified opportunities, automate sales workflows, and eliminate repetitive manual work using Clay, n8n, Apollo, HubSpot, and AI agents.",
+    photoUrl: "/images/great-portrait.jpg",
+    photoFallback: "/images/great-portrait.jpg",
     badgeText: "Available for retainers & projects",
-    discoveryCallText: "Book a free discovery call",
-    discoveryCallUrl: "https://calendly.com/upbynature/discovery-call", // TODO: Replace with real link
+    discoveryCallText: "Work with me",
+    discoveryCallUrl: "/contact", // TODO: Replace with real Calendly / Cal.com link
     stats: [
       { value: "15 hrs/wk", label: "Avg. Saved on Upwork" },
       { value: "20+", label: "GTM & AI Tool Stack" },
@@ -657,8 +657,8 @@ export const siteContent: PortfolioContent = {
     },
     subheading:
       "Stop wasting hours on manual prospecting and burned domains. Let's engineer an automated, scalable pipeline that books qualified meetings while you sleep.",
-    ctaPrimary: { label: "Book a free discovery call", href: "https://calendly.com/upbynature/discovery-call" },
-    emailLabel: "upbynature@gmail.com",
+    ctaPrimary: { label: "Work with me", href: "/contact" },
+    emailLabel: "greatobuzzz@gmail.com",
   },
 
   // Section 9: Contact
@@ -670,14 +670,14 @@ export const siteContent: PortfolioContent = {
     },
     description: "Send a message, or book a time directly.",
     buttonLabel: "Book a call",
-    buttonUrl: "https://calendly.com/upbynature/discovery-call", // TODO: Replace with your actual Calendly / Cal.com link
+    buttonUrl: "/contact", // TODO: Replace with your actual Calendly / Cal.com link
     channels: [
       {
         name: "Email",
-        handle: "upbynature@gmail.com",
-        url: "mailto:upbynature@gmail.com",
+        handle: "greatobuzzz@gmail.com",
+        url: "mailto:greatobuzzz@gmail.com",
         type: "email",
-        description: "Direct inbox — upbynature@gmail.com",
+        description: "Direct inbox — greatobuzzz@gmail.com",
       },
       {
         name: "WhatsApp",
