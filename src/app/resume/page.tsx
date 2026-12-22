@@ -62,7 +62,7 @@ export default function ResumePage() {
                 {resumeData.headline}
               </p>
               <p className="text-xs text-[#050409]/65 mt-1">
-                {brand.location} · {brand.availability}
+                Based in Africa. Works remotely with clients worldwide
               </p>
             </div>
 

@@ -21,34 +21,45 @@ export interface SkillGroup {
 }
 
 export const resumeData = {
-  headline: "AI Automation & GTM Engineer",
+  headline: "GTM Engineer (Remote)",
   phone: "07062123971",
   portfolioUrl: "https://ppweb-flax.vercel.app/",
   summary:
-    "I help logistics and freight companies—as well as B2B startups and agencies—generate qualified opportunities, automate sales workflows, and eliminate repetitive operational work using AI and intelligent automation. Background spanning data analytics, KPI reporting, CRM workflows, and end-to-end outbound systems with Clay, n8n, Apollo, HubSpot, and Claude.",
+    "GTM Engineer based in Africa and working remotely with clients worldwide. I build outbound systems that turn target markets into qualified pipeline: ICP research, lead sourcing and enrichment, personalised outreach, and follow-up for logistics and freight companies, B2B startups and agencies. I use Clay, Apollo, HubSpot, n8n and AI agents to automate the work, backed by a data analytics background.",
   topSkills: [
-    "Go-to-Market Strategy",
+    "GTM Engineering",
+    "Outbound & Enrichment",
     "AI Automation",
-    "Workflow Management",
+    "Data Analytics",
   ],
   engagementModels: [
-    "Monthly AI automation and GTM retainers",
     "B2B lead generation and appointment-setting systems",
+    "Monthly GTM and AI automation retainers",
     "AI automation consulting and implementation projects",
   ],
   skillGroups: [
     {
-      category: "GTM & Outbound Stack",
+      category: "GTM, ICP Research & Outbound",
       skills: [
-        "Clay (waterfall enrichment & qualification)",
-        "Apollo.io",
-        "HubSpot & CRM Pipeline Automation",
-        "Metabase",
-        "B2B Prospect Research & Outbound Systems",
+        "ICP & Market Research",
+        "Lead Sourcing & Waterfall Enrichment (Clay)",
+        "Apollo.io & Decision-Maker Prospecting",
+        "Personalised Outreach & Follow-Up Workflows",
+        "B2B Prospect Research & Qualification",
       ],
     },
     {
-      category: "AI & Business Process Automation",
+      category: "Deliverability, CRM & Pipeline",
+      skills: [
+        "Instantly.ai & Smartlead",
+        "Secondary Domain Isolation",
+        "SPF / DKIM / DMARC Alignment",
+        "HubSpot & CRM Pipeline Automation",
+        "Deduplication & CRM Hygiene",
+      ],
+    },
+    {
+      category: "AI Automation",
       skills: [
         "n8n (webhooks, Code nodes & app integrations)",
         "AI Agents",
@@ -61,20 +72,10 @@ export const resumeData = {
       category: "Data Analytics & BI",
       skills: [
         "SQL & Python",
-        "Excel & Power BI",
+        "Excel, Power BI & Metabase",
         "Data Cleaning & Transformation",
         "KPI Tracking & Management Dashboards",
         "Statistical & Process Analysis",
-      ],
-    },
-    {
-      category: "Deliverability & Ops",
-      skills: [
-        "Instantly.ai & Smartlead",
-        "Secondary Domain Isolation",
-        "SPF / DKIM / DMARC Alignment",
-        "Automated Reporting Workflows",
-        "Deduplication & CRM Hygiene",
       ],
     },
   ] as SkillGroup[],
@@ -98,9 +99,9 @@ export const resumeData = {
       period: "August 2023 – Present",
       location: "Remote (Working Worldwide)",
       highlights: [
+        "Designed workflows connecting business apps, CRMs, and spreadsheets.",
         "Automated repetitive reporting and data-handling tasks for international clients, saving an average of 15 hours/week.",
         "Cleaned and transformed messy datasets and delivered dashboards and management reports.",
-        "Designed workflows connecting business apps, CRMs, and spreadsheets.",
       ],
     },
     {

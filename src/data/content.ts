@@ -611,7 +611,7 @@ export const siteContent: PortfolioContent = {
       lead: "Hi, I'm",
       accent: "Great.",
     },
-    bio: "I'm Great Obuzome, an AI automation and GTM engineer based in Africa, working with clients worldwide, with a background in data analytics. I help logistics and freight companies, B2B startups, and agencies generate qualified opportunities, automate sales workflows, and eliminate repetitive manual work using Clay, n8n, Apollo, HubSpot, and AI agents.",
+    bio: "I'm Great Obuzome, a GTM Engineer based in Africa and working remotely with clients worldwide. I build outbound systems that turn target markets into qualified pipeline: ICP research, lead sourcing and enrichment, personalised outreach, and follow-up for logistics and freight companies, B2B startups and agencies. I use Clay, Apollo, HubSpot, n8n and AI agents to automate the work, backed by a data analytics background.",
     photoUrl: "/images/great-portrait.jpg",
     photoFallback: "/images/great-portrait.jpg",
     badgeText: "Available for retainers & projects",

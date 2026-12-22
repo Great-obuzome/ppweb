@@ -13,7 +13,7 @@ export function About() {
   return (
     <section
       id="about"
-      className="pt-8 sm:pt-12 pb-24 px-6 bg-[#F7F1DB] overflow-hidden"
+      className="pt-16 sm:pt-12 pb-24 px-6 bg-[#F7F1DB] overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
         {/* Huge full-width "ABOUT ME" heading with vertical gradient fading into #F7F1DB */}
@@ -105,23 +105,13 @@ export function About() {
               <div className="relative w-full h-full overflow-hidden bg-[#FFFDF6] shadow-xl">
                 <Image
                   src={about.photoUrl}
-                  alt="Great Obuzome, AI Automation & GTM engineer"
+                  alt="Great Obuzome, GTM Engineer"
                   fill
-                  sizes="(max-width: 640px) 290px, (max-width: 1024px) 340px, 400px"
+                  quality={90}
+                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 380px, 420px"
                   priority
                   className="object-cover object-top select-none"
                 />
-              </div>
-
-              {/* "Available for retainers & projects" badge on the photo */}
-              <div className="absolute bottom-4 left-4 bg-[#FFFDF6]/95 backdrop-blur-md px-3.5 py-2 border border-[#1F4633]/20 shadow-md flex items-center gap-2 z-20">
-                <span
-                  className="w-2 h-2 rounded-full bg-[#1F4633] shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="text-xs font-medium text-[#050409] tracking-tight whitespace-nowrap">
-                  {about.badgeText}
-                </span>
               </div>
             </div>
           </div>
