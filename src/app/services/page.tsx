@@ -14,7 +14,7 @@ export default function ServicesPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F1DB] text-[#050409]">
       <Navbar />
-      <main className="flex-1 pt-4">
+      <main className="flex-1 pt-0 md:pt-4">
         <Services />
         <HowIWork />
       </main>

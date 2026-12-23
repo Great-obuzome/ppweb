@@ -72,47 +72,41 @@ function LeadListVisual() {
               delay: shouldReduceMotion ? 0 : rowIdx * 0.15,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className={`flex items-center justify-between p-2 rounded-lg border transition-all duration-300 ease-out motion-reduce:transform-none motion-reduce:transition-none ${
-              isActive
+            className={`flex items-center justify-between p-2 rounded-lg border transition-all duration-300 ease-out motion-reduce:transform-none motion-reduce:transition-none ${isActive
                 ? "bg-white border-[#1F4633]/35 shadow-sm -translate-y-0.5"
                 : "bg-white/55 border-[#1F4633]/[0.08] translate-y-0"
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2">
               <div
-                className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 transition-colors duration-300 ${
-                  isActive
+                className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 transition-colors duration-300 ${isActive
                     ? "bg-[#1F4633] text-[#F7F1DB]"
                     : "bg-[#1F4633]/12 text-[#1F4633]"
-                }`}
+                  }`}
               >
                 {row.initials}
               </div>
               <div className="space-y-1">
                 <div
-                  className={`${row.nameW} h-2 rounded-full transition-colors duration-300 ${
-                    isActive ? "bg-[#050409]/85" : "bg-[#050409]/55"
-                  }`}
+                  className={`${row.nameW} h-2 rounded-full transition-colors duration-300 ${isActive ? "bg-[#050409]/85" : "bg-[#050409]/55"
+                    }`}
                 />
                 <div
-                  className={`${row.subW} h-1.5 rounded-full transition-colors duration-300 ${
-                    isActive ? "bg-[#050409]/35" : "bg-[#050409]/22"
-                  }`}
+                  className={`${row.subW} h-1.5 rounded-full transition-colors duration-300 ${isActive ? "bg-[#050409]/35" : "bg-[#050409]/22"
+                    }`}
                 />
               </div>
             </div>
             <div className="flex items-center gap-1.5">
               <span
-                className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                  isActive ? "bg-[#1F4633]" : "bg-[#1F4633]/35"
-                }`}
+                className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${isActive ? "bg-[#1F4633]" : "bg-[#1F4633]/35"
+                  }`}
               />
               <span
-                className={`text-[10px] transition-colors duration-300 whitespace-nowrap ${
-                  isActive
+                className={`text-[10px] transition-colors duration-300 whitespace-nowrap ${isActive
                     ? "font-semibold text-[#1F4633]"
                     : "font-medium text-[#050409]/65"
-                }`}
+                  }`}
               >
                 {row.role}
               </span>
@@ -170,7 +164,7 @@ export function Services() {
   ];
 
   return (
-    <section id="services" className="py-24 px-6 max-w-6xl mx-auto">
+    <section id="services" className="pt-[var(--mobile-page-top)] pb-24 md:py-24 px-6 max-w-6xl mx-auto">
       {/* Section Header */}
       <SectionHeader
         eyebrow={services.eyebrow}
@@ -330,9 +324,8 @@ export function Services() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: 0.1 * (idx + 1), ease: "easeOut" }}
-              className={`system-card group relative rounded-[20px] p-6 sm:p-7 border border-[#1F4633]/10 shadow-sm transition-all duration-300 hover:border-[#1F4633]/35 hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none flex flex-col justify-between overflow-hidden ${
-                idx === 2 ? "md:col-span-2 lg:col-span-1" : "md:col-span-1"
-              }`}
+              className={`system-card group relative rounded-[20px] p-6 sm:p-7 border border-[#1F4633]/10 shadow-sm transition-all duration-300 hover:border-[#1F4633]/35 hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none flex flex-col justify-between overflow-hidden ${idx === 2 ? "md:col-span-2 lg:col-span-1" : "md:col-span-1"
+                }`}
             >
               {/* Card Header & Content */}
               <div>

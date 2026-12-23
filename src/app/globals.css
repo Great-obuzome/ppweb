@@ -8,6 +8,8 @@
   --cream: #F7F1DB;
   --card-surface: #FFFDF6;
   --hero-weight: 600;
+  /* Shared mobile top padding below navbar spacer so first content sits ~32px below navbar */
+  --mobile-page-top: 28px;
 }
 
 @theme {

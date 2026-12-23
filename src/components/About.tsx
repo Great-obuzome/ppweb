@@ -27,7 +27,7 @@ export function About() {
   return (
     <section
       id="about"
-      className="pt-16 sm:pt-14 pb-20 sm:pb-24 px-6 bg-[#F7F1DB] overflow-hidden"
+      className="pt-[var(--mobile-page-top)] pb-20 md:pt-14 md:pb-24 px-6 bg-[#F7F1DB] overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
         {/* Huge full-width "ABOUT ME" gradient header (~25% smaller on mobile, clear space below navbar) */}

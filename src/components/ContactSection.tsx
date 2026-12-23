@@ -151,11 +151,25 @@ export function ContactSection() {
     <section
       id="contact"
       data-nav-theme="dark"
-      className="w-full py-20 md:py-24 px-6 bg-[#1F4633] text-[#F7F1DB] relative overflow-hidden"
+      className="w-full pt-[var(--mobile-page-top)] pb-20 md:py-24 px-6 bg-[#1F4633] text-[#F7F1DB] relative overflow-x-clip"
     >
-      {/* Subtle decorative rings matching the former Final CTA band */}
-      <div className="absolute -right-24 -bottom-24 w-96 h-96 rounded-full border border-white/10 pointer-events-none" />
-      <div className="absolute -left-20 -top-20 w-80 h-80 rounded-full border border-white/10 pointer-events-none" />
+      {/* Subtle decorative rings matching the former Final CTA band (softened edge so never hard-clipped) */}
+      <div
+        className="absolute -right-24 -bottom-24 w-96 h-96 rounded-full border border-white/10 pointer-events-none"
+        style={{
+          maskImage: "linear-gradient(to top, transparent 0%, black 38%)",
+          WebkitMaskImage: "linear-gradient(to top, transparent 0%, black 38%)",
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute -left-20 -top-24 md:-top-20 w-80 h-80 rounded-full border border-white/10 pointer-events-none"
+        style={{
+          maskImage: "linear-gradient(to bottom, transparent 0%, black 38%)",
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 38%)",
+        }}
+        aria-hidden="true"
+      />
 
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Unified CTA + Contact Header */}

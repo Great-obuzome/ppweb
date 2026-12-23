@@ -36,7 +36,7 @@ export function InteractiveDemo() {
     <section
       id="demo"
       data-nav-theme="dark"
-      className="w-full bg-[#050409] text-[#F7F1DB] py-20 sm:py-24 px-4 sm:px-6 relative overflow-hidden"
+      className="w-full bg-[#050409] text-[#F7F1DB] pt-[var(--mobile-page-top)] pb-20 md:py-24 px-4 sm:px-6 relative overflow-hidden"
       style={{
         backgroundImage:
           "radial-gradient(circle, rgba(247, 241, 219, 0.07) 1px, transparent 1px)",
