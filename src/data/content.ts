@@ -212,12 +212,12 @@ export const siteContent: PortfolioContent = {
     role: "AI Automation & GTM Engineer",
     location: "Africa (Working Worldwide)",
     availability: "Available for retainers & projects",
-    calendlyUrl: "/contact", // TODO: Replace with your actual Calendly / Cal.com link
+    calendlyUrl: "https://calendly.com/upbynature/30min",
     email: "greatobuzzz@gmail.com",
     socials: {
       linkedin: "https://www.linkedin.com/in/great-obuzome-73a71a3b5",
-      twitter: "https://x.com/upbynature", // TODO: Confirm or replace with your X/Twitter URL
-      fiverr: "https://fiverr.com/upbynature", // TODO: Confirm or replace with your Fiverr profile URL
+      twitter: "https://x.com/GreatObuzome",
+      fiverr: "https://www.fiverr.com/fabian_saul",
     },
   },
 
@@ -230,8 +230,8 @@ export const siteContent: PortfolioContent = {
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
     ],
-    ctaSecondary: { label: "Book a call", href: "/contact" },
-    ctaPrimary: { label: "Work with me", href: "/contact" },
+    ctaSecondary: { label: "Book a call", href: "https://calendly.com/upbynature/30min" },
+    ctaPrimary: { label: "Work with me", href: "https://calendly.com/upbynature/30min" },
   },
 
   hero: {
@@ -240,7 +240,7 @@ export const siteContent: PortfolioContent = {
       accent: "that fill your pipeline.",
     },
     subline: "Outbound and follow-up systems that help logistics, freight and B2B teams book more calls.",
-    ctaPrimary: { label: "Work with me", href: "/contact" },
+    ctaPrimary: { label: "Work with me", href: "https://calendly.com/upbynature/30min" },
     ctaSecondary: { label: "See my work", href: "/work" },
     builtWithLabel: "Built with",
     worksWithLabel: "Works with your stack",
@@ -266,21 +266,21 @@ export const siteContent: PortfolioContent = {
       {
         name: "Fiverr",
         logo: "/platforms/fiverr.svg",
-        url: "https://fiverr.com/upbynature", // TODO: Replace with real Fiverr profile URL
+        url: "https://www.fiverr.com/fabian_saul",
         caption: "Top services",
         accessibleLabel: "Great Obuzome on Fiverr",
       },
       {
         name: "Upwork",
         logo: "/platforms/upwork.svg",
-        url: "https://www.upwork.com/freelancers/~upbynature", // TODO: Replace with real Upwork profile URL
+        url: "https://www.upwork.com/freelancers/~013e3146d973ee75d2?mp_source=share",
         caption: "Hire me",
         accessibleLabel: "Great Obuzome on Upwork",
       },
       {
         name: "Discord",
         logo: "/platforms/discord.svg",
-        url: "https://discord.gg/upbynature", // TODO: Replace with real Discord invite / community link
+        url: "https://discord.com", // TODO: Replace with real Discord invite / profile URL
         caption: "Join the community",
         accessibleLabel: "Great Obuzome on Discord",
       },
@@ -294,7 +294,7 @@ export const siteContent: PortfolioContent = {
       {
         name: "X",
         logo: "/platforms/x.svg",
-        url: "https://x.com/upbynature", // TODO: Replace with real X profile URL
+        url: "https://x.com/GreatObuzome",
         caption: "Follow along",
         accessibleLabel: "Great Obuzome on X (formerly Twitter)",
       },
@@ -484,7 +484,7 @@ export const siteContent: PortfolioContent = {
     description:
       "Clay, n8n and AI systems that find, enrich and reach your ideal buyers, so your pipeline fills without the manual work.",
     allServicesLabel: "All services",
-    allServicesUrl: "https://fiverr.com/upbynature", // TODO: Replace with your actual services / Fiverr profile URL
+    allServicesUrl: "https://www.fiverr.com/fabian_saul",
     items: [
       {
         id: "enrichment",
@@ -564,7 +564,7 @@ export const siteContent: PortfolioContent = {
     },
     description: "A simple, repeatable process from first call to a pipeline that runs on its own.",
     buttonLabel: "Book a call",
-    buttonUrl: "/contact",
+    buttonUrl: "https://calendly.com/upbynature/30min",
     steps: [
       {
         step: "01",
@@ -616,7 +616,7 @@ export const siteContent: PortfolioContent = {
     photoFallback: "/images/great-portrait.jpg",
     badgeText: "Available for retainers & projects",
     discoveryCallText: "Work with me",
-    discoveryCallUrl: "/contact", // TODO: Replace with real Calendly / Cal.com link
+    discoveryCallUrl: "https://calendly.com/upbynature/30min",
     stats: [
       { value: "15 hrs/wk", label: "Avg. Saved on Upwork" },
       { value: "20+", label: "GTM & AI Tool Stack" },
@@ -657,7 +657,7 @@ export const siteContent: PortfolioContent = {
     },
     subheading:
       "Stop wasting hours on manual prospecting and burned domains. Let's engineer an automated, scalable pipeline that books qualified meetings while you sleep.",
-    ctaPrimary: { label: "Work with me", href: "/contact" },
+    ctaPrimary: { label: "Work with me", href: "https://calendly.com/upbynature/30min" },
     emailLabel: "greatobuzzz@gmail.com",
   },
 
@@ -670,7 +670,7 @@ export const siteContent: PortfolioContent = {
     },
     description: "Send a message, or book a time directly.",
     buttonLabel: "Book a call",
-    buttonUrl: "/contact", // TODO: Replace with your actual Calendly / Cal.com link
+    buttonUrl: "https://calendly.com/upbynature/30min",
     channels: [
       {
         name: "Email",
@@ -681,11 +681,10 @@ export const siteContent: PortfolioContent = {
       },
       {
         name: "WhatsApp",
-        handle: "", // TODO: Confirm country code and add wa.me link if desired (PDF lists 07062123971)
-        url: "",
+        handle: "+234 706 212 3971",
+        url: "https://wa.me/2347062123971",
         type: "whatsapp",
         description: "Quick chat & voice notes",
-        isPlaceholderTodo: true,
       },
       {
         name: "LinkedIn",
@@ -696,25 +695,24 @@ export const siteContent: PortfolioContent = {
       },
       {
         name: "X",
-        handle: "@upbynature", // TODO: Replace with your X handle
-        url: "https://x.com/upbynature", // TODO: Replace with your X URL
+        handle: "@GreatObuzome",
+        url: "https://x.com/GreatObuzome",
         type: "x",
         description: "Build updates & DMs",
       },
       {
         name: "Fiverr",
-        handle: "upbynature", // TODO: Replace with your Fiverr profile
-        url: "https://fiverr.com/upbynature", // TODO: Replace with your Fiverr profile URL
+        handle: "fabian_saul",
+        url: "https://www.fiverr.com/fabian_saul",
         type: "fiverr",
         description: "Escrow orders & verified reviews",
       },
       {
         name: "Upwork",
-        handle: "", // TODO: Replace with your Upwork handle
-        url: "", // TODO: Replace with your real Upwork profile URL
+        handle: "Great Obuzome",
+        url: "https://www.upwork.com/freelancers/~013e3146d973ee75d2?mp_source=share",
         type: "upwork",
         description: "Enterprise contracts & milestones",
-        isPlaceholderTodo: true,
       },
       {
         name: "Discord",

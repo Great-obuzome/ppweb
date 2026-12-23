@@ -267,6 +267,8 @@ export default function FeaturedWorkPage() {
           </p>
           <a
             href={siteContent.brand.calendlyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#050409] hover:bg-[#1F4633] text-[#F7F1DB] text-xs font-bold uppercase tracking-wider transition-all duration-200 active:scale-95 shadow-md"
           >
             <Calendar className="w-4 h-4" />
